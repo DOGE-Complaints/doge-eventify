@@ -1,0 +1,55 @@
+.container {
+  position: fixed;
+
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 1000;
+
+  background-color: evtcolor(purple);
+  color: #fff;
+
+  text-align: center;
+
+  @media (--sm) {
+    flex-direction: row;
+
+    text-align: left;
+  }
+}
+
+.button {
+  margin: 10px 0 0;
+
+  height: 36px;
+  width: 100px;
+
+  border-radius: 3px;
+  border: solid 2px #ffffff;
+
+  color: #fff;
+  background-color: evtcolor(purple);
+
+  transition: 0.3s background-color ease, 0.3s color ease;
+
+  &:hover {
+    background-color: #fff;
+    color: evtcolor(purple);
+  }
+
+  @media (--sm) {
+    margin-top: 0;
+    margin-left: 16px;
+  }
+}

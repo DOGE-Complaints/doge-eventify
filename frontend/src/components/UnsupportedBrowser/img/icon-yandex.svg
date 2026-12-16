@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="72" viewBox="0 0 72 72">
+    <defs>
+        <circle id="b" cx="32" cy="32" r="32"/>
+        <filter id="a" width="121.9%" height="121.9%" x="-10.9%" y="-7.8%" filterUnits="objectBoundingBox">
+            <feOffset dy="2" in="SourceAlpha" result="shadowOffsetOuter1"/>
+            <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="2"/>
+            <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
+        </filter>
+    </defs>
+    <g fill="none" fill-rule="evenodd">
+        <g transform="translate(4 2)">
+            <use fill="#000" filter="url(#a)" xlink:href="#b"/>
+            <use fill="#FFF" xlink:href="#b"/>
+        </g>
+        <g fill="#EC1C23" transform="translate(14.667 14.444)">
+            <rect width="7.111" height="22.222" x="17.778" y="22.222" rx="1.778"/>
+            <path d="M37.971 1.369l3.771 3.771a.889.889 0 0 1 0 1.257l-18.9 18.9a.889.889 0 0 1-1.258 0l-3.77-3.77a.889.889 0 0 1 0-1.257l18.9-18.901a.889.889 0 0 1 1.257 0z"/>
+            <path d="M4.696 1.369L.924 5.14a.889.889 0 0 0 0 1.257l18.901 18.9a.889.889 0 0 0 1.257 0l3.771-3.77a.889.889 0 0 0 0-1.257L5.953 1.369a.889.889 0 0 0-1.257 0z"/>
+        </g>
+    </g>
+</svg>

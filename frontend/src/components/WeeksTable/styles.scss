@@ -1,0 +1,92 @@
+// Table
+
+.table {
+  display: table;
+
+  border-collapse: collapse;
+}
+
+.table-row {
+  display: table-row;
+
+  border-collapse: collapse;
+}
+
+.table-row--border {
+  border-top: 1px solid #E8E8E8;
+}
+
+.table-cell {
+  display: table-cell;
+
+  position: relative;
+
+  color: evtcolor(gray, dark);
+
+  vertical-align: middle;
+  font-size: 1em;
+  line-height: 40px;
+  cursor: pointer;
+
+  transition: 0.3s color ease, 0.3s background ease;
+
+  user-select: none;
+
+  input {
+    display: none;
+  }
+}
+
+.table-cell--square {
+  composes: table-cell;
+
+  width: 40px;
+  height: 40px;
+
+  border-width: 0 1px 1px 1px;
+  border-style: solid;
+  border-color: #E8E8E8;
+
+  background: #fff;
+
+  text-align: center;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.table-cell--active {
+  composes: table-cell;
+
+  background: evtcolor(green);
+  color: #fff;
+}
+
+.table-cell--label {
+  composes: table-cell;
+  display: none;
+
+  color: evtcolor(gray, dark);
+
+  @media (--sm){
+    display: table-cell;
+    padding-right: 30px;
+  }
+
+  > span {
+    position: relative;
+  }
+}
+
+// Checkbox aligner
+
+.checkbox {
+  display: flex;
+
+  position: relative;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+}

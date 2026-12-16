@@ -1,0 +1,85 @@
+.wrapper {
+  position: relative;
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+}
+
+.toggle {
+  display: inline-block;
+
+  padding: 4px 10px;
+
+  border-radius: 4px;
+
+  background: evtcolor(green);
+  color: #fff;
+
+  vertical-align: middle;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+
+  transition: 0.3s background-color ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:hover {
+    background: evtcolor(green, dark);
+  }
+
+  &:active {
+    background: evtcolor(green, darken);
+  }
+}
+
+.capslock {
+  display: inline-block;
+
+  position: absolute;
+  top: 50%;
+  right: 100%;
+
+  margin-top: -12px;
+  margin-right: 8px;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 4px;
+
+  background: evtcolor(gray);
+  color: #fff;
+
+  vertical-align: middle;
+  line-height: 1;
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    margin-top: -7px;
+    margin-left: -6px;
+
+    font-size: 13px;
+  }
+
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+
+    width: 8px;
+
+    background: #fff;
+  }
+}

@@ -1,0 +1,166 @@
+.container {
+  position: relative;
+}
+
+.items-list {
+  position: relative;
+
+  margin-bottom: 8px;
+}
+
+.item-container {
+  display: flex;
+
+  align-items: center;
+
+  padding: 8px 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:hover {
+    .inline-controls {
+      opacity: 1;
+    }
+  }
+
+}
+
+.item-container--disabled {
+  .inline-controls {
+    display: none;
+  }
+}
+
+.item {
+  margin: 0;
+
+  padding: 0;
+
+  color: evtcolor(green);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+
+  text-align: left;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.inline-controls {
+  display: flex;
+
+  padding-left: 4px;
+
+  margin-left: auto;
+  margin-right: 16px;
+
+  opacity: 0;
+
+  transition-timing-function: ease;
+  transition-duration: 0.2s;
+  transition-property: opacity;
+}
+
+.inline-controls__btn {
+  padding: 0 4px;
+
+  color: evtcolor(green);
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.item--disabled {
+  color: evtcolor(gray, dark);
+
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &:hover {
+    color: evtcolor(gray, dark);
+  }
+}
+
+.add-button {
+  position: relative;
+
+  padding: 0 0 0 20px;
+
+  color: evtcolor(green);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+
+    &::before,
+    &::after {
+      background: evtcolor(purple);
+    }
+  }
+
+  &::before,
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 50%;
+
+    background: evtcolor(green);
+
+    transition: 0.3s background ease;
+  }
+
+  &::before {
+    left: 0;
+
+    margin-top: -1px;
+
+    width: 14px;
+    height: 2px;
+  }
+
+  &::after {
+    top: 50%;
+    left: 6px;
+
+    margin-top: -7px;
+
+    width: 2px;
+    height: 14px;
+  }
+}
+
+.add-button--disabled {
+  color: evtcolor(gray, dark);
+
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &:hover {
+    color: evtcolor(gray, dark);
+
+    &::before,
+    &::after {
+      background: evtcolor(gray, dark);
+    }
+  }
+
+  &::before,
+  &::after {
+    background: evtcolor(gray, dark);
+  }
+}

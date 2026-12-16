@@ -1,0 +1,256 @@
+.container {
+  display: flex;
+  flex-flow: column nowrap;
+
+  margin-bottom: 64px;
+
+  color: evtcolor(gray, dark);
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 1.2;
+
+  h1 {
+    font-size: 32px;
+    font-weight: normal;
+    line-height: 1.363636364;
+    margin-bottom: 12px;
+  }
+
+  mark {
+    background-color: #fff;
+    color: evtcolor(purple);
+  }
+}
+
+.plans-container {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: space-between;
+  align-items: center;
+
+  min-height: 132px;
+  width: 100%;
+
+  @media (--lg){
+    flex-direction: row;
+
+    margin-bottom: 32px;
+  }
+}
+
+.plan {
+  position: relative;
+
+  height: 132px;
+  width: 100%;
+
+  margin-bottom: 16px;
+
+  padding-bottom: 50px;
+
+  border: 2px solid transparent;
+  border-radius: 2px;
+
+  cursor: pointer;
+
+  transition-property: background-color, border-color;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+
+  @media (--lg){
+    min-width: 254px;
+
+    margin-bottom: 0;
+    margin-right: 24px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+
+  @media (--md){
+    &:hover {
+      &::before {
+        border-color: evtcolor(green);
+      }
+    }
+  }
+
+  &::before {
+    content: ' ';
+    display: block;
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -1px;
+    bottom: -1px;
+    border-radius: 2px;
+    border: 1px solid evtcolor(gray, light);
+    opacity: 1;
+    transition-property: opacity, border-color;
+    transition-duration: 0.3s;
+    transition-timing-function: ease;
+  }
+}
+
+.plan--checked {
+  background-color: rgba(evtcolor(green), 0.08);
+  border-color: evtcolor(green);
+
+  &::before {
+    opacity: 0;
+  }
+}
+
+.plan__price {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+
+  height: 40px;
+
+  padding-top: 12px;
+  text-align: center;
+
+  border-top: 1px solid evtcolor(gray, light);
+
+  color: evtcolor(purple);
+}
+
+.plan__price--discount {
+  margin-right: 12px;
+
+  color: evtcolor(gray, light);
+  text-decoration: line-through;
+}
+
+.plan__duration {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: center;
+
+  height: 100%;
+}
+
+.plan__duration__month {
+  font-size: 24px;
+  line-height: 1.83;
+}
+
+.plan__duration__desc {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.plan__duration__desc--discount {
+  color: evtcolor(purple);
+}
+
+.location-container {
+  display: flex;
+  flex-flow: column nowrap;
+
+  margin-bottom: 32px;
+
+  @media (--sm){
+    flex-direction: row;
+  }
+}
+
+.location-button {
+  position: relative;
+
+  height: 92px;
+  width: 100%;
+
+  border: 2px solid transparent;
+  border-radius: 2px;
+
+  cursor: pointer;
+
+  transition-property: background-color, border-color;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+
+  &:first-child {
+    margin-bottom: 16px;
+  }
+
+  @media (--sm){
+    width: 394px;
+
+    &:first-child {
+      margin-bottom: 0;
+      margin-right: 24px;
+    }
+  }
+
+  @media (--md){
+    &:hover {
+      &::before {
+        border-color: evtcolor(green);
+      }
+    }
+  }
+
+  &::before {
+    content: ' ';
+    display: block;
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -1px;
+    bottom: -1px;
+    border-radius: 2px;
+    border: 1px solid evtcolor(green, light);
+    opacity: 1;
+    transition-property: opacity, border-color;
+    transition-duration: 0.3s;
+    transition-timing-function: ease;
+  }
+}
+
+.location-button--checked {
+  background-color: rgba(evtcolor(green), 0.08);
+  border-color: evtcolor(green);
+
+  &::before {
+    opacity: 0;
+  }
+}
+
+.pay-button {
+  display: inline-block;
+
+  height: 64px;
+  width: 100%;
+
+  margin: 0 auto;
+
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1em;
+  line-height: 2;
+
+  @media (--sm){
+    width: 394px;
+
+    margin: 0;
+    padding: 10px 24px;
+  }
+}
+
+.pay-button--active {
+  border-radius: 3px;
+  background-color: evtcolor(green);
+
+  transition: 0.3s background-color ease;
+
+  &:hover {
+    background-color: evtcolor(green, dark);
+  }
+}

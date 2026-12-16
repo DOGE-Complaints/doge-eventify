@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="18px" viewBox="0 0 18 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>Shape</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="My-Events" transform="translate(-584.000000, -582.000000)" fill-rule="nonzero" fill="#169688">
+            <g id="Group-23" transform="translate(33.000000, 518.000000)">
+                <g id="Group-22" transform="translate(0.000000, 62.000000)">
+                    <g id="Group-5" transform="translate(516.000000, 0.000000)">
+                        <path d="M46,2 L46,4 L49.59,4 L39.76,13.83 L41.17,15.24 L51,5.41 L51,9 L53,9 L53,2 L46,2 Z M51,18 L37,18 L37,4 L44,4 L44,2 L37,2 C35.89,2 35,2.9 35,4 L35,18 C35,19.1045695 35.8954305,20 37,20 L51,20 C52.1045695,20 53,19.1045695 53,18 L53,11 L51,11 L51,18 Z" id="Shape"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

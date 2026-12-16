@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="22px" height="40px" viewBox="0 0 22 40" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 39.1 (31720) - http://www.bohemiancoding.com/sketch -->
+    <title>Pin</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-1">
+            <stop stop-color="#FB7467" offset="0%"></stop>
+            <stop stop-color="#F3443B" offset="100%"></stop>
+        </linearGradient>
+        <path d="M10.2534547,40 L10.2534547,38.049206 C9.90844634,35.6736516 9.26439428,31.9279085 8.31670467,29.1581129 C7.11291794,25.6398267 3.42995302,19.6030478 2.0340916,17.3742962 C0.753298228,15.5760084 0,13.3759753 0,11 C0,4.92486775 4.92486775,0 11,0 C17.0751322,0 22,4.92486775 22,11 C22,13.3783461 21.2451977,15.5803987 19.9620728,17.379678 L19.9620728,17.379678 C18.5215899,19.6594652 14.8287347,25.6654095 13.6337012,29.1581129 C12.6860116,31.9279085 12.0419595,35.6736516 11.6969512,38.049206 L11.6969512,40 L10.2534547,40 L10.2534547,40 Z" id="path-2"></path>
+        <mask id="mask-3" maskContentUnits="userSpaceOnUse" maskUnits="objectBoundingBox" x="0" y="0" width="22" height="40" fill="white">
+            <use xlink:href="#path-2"></use>
+        </mask>
+    </defs>
+    <g id="Add-events" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="WHERE" transform="translate(-1943.000000, -385.000000)">
+            <g id="State-3" transform="translate(1533.000000, 24.000000)">
+                <g id="Map" transform="translate(1.000000, 157.000000)">
+                    <g id="Pin" transform="translate(409.000000, 204.000000)">
+                        <use id="pin" stroke="#B73830" mask="url(#mask-3)" stroke-width="2" fill="url(#linearGradient-1)" xlink:href="#path-2"></use>
+                        <path d="M11,16 C13.209139,16 15,14.209139 15,12 C15,9.790861 13.209139,8 11,8 C8.790861,8 7,9.790861 7,12 C7,14.209139 8.790861,16 11,16 Z" id="circle" fill="#5C1410"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

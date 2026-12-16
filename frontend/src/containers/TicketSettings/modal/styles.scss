@@ -1,0 +1,27 @@
+.dialog {
+  max-width: 473px;
+}
+
+.desc {
+  font-weight: 600;
+}
+
+.capacity {
+  position: relative;
+
+  margin-top: 8px;
+}
+
+.capacity__input {
+  width: 88px;
+
+  margin-right: 8px;
+}
+
+.capacity__label {
+  position: absolute;
+
+  top: 8px;
+  left: 97px;
+}
+

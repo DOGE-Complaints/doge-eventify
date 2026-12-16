@@ -1,0 +1,117 @@
+// Add button (in select list)
+.add-new-button {
+  position: relative;
+
+  padding-left: 22px;
+}
+
+.plus-icon {
+  display: inline-block;
+
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  margin-top: -7px;
+
+  width: 14px;
+  height: 14px;
+
+  color: evtcolor(green);
+
+  &::before,
+  &::after {
+    content: ' ';
+    position: absolute;
+
+    color: inherit;
+  }
+
+  &::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+
+    margin-left: -1px;
+
+    border-left: 2px solid;
+  }
+
+  &::after {
+    top: 50%;
+    right: 0;
+    left: 0;
+
+    margin-top: -1px;
+
+    border-top: 2px solid;
+  }
+}
+
+// Selected list
+
+.selected-list {
+  padding-top: 6px;
+}
+
+.selected-list_row {
+  padding-top: 6px;
+  position: relative;
+  padding-right: 24px;
+}
+
+.selected-list_row_title {
+  font-size: 1em;
+  color: evtcolor(gray, dark);
+  line-height: 1.358142857;
+}
+
+.selected-list_row_controls {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(0, -50%);
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.remove-button, .edit-button{
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  line-height: 1;
+  transition: 0.3s color ease;
+  color: evtcolor(green);
+  margin-left: 8px;
+  font-size: 0;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.88;
+    cursor: not-allowed;
+
+    &:hover {
+      color: evtcolor(green);
+    }
+  }
+
+  @media (--md){
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}
+
+.remove-button_icon {
+  font-size: 16px;
+}
+
+.edit-button_icon {
+  font-size: 16px;
+  margin-top: -1px;
+}

@@ -1,0 +1,40 @@
+.container {
+  position: relative;
+  display: inline-block;
+  padding-right: 30px;
+  max-width: 100%;
+  line-height: 1;
+}
+
+.container--hidden {
+  &:hover {
+    .copy-btn {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+.copy-btn {
+  display: inline-block;
+  padding: 0 8px;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(0, -50%);
+  margin-top: -2px;
+  color: evtcolor(green);
+  line-height: 1;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.copy-btn--hidden {
+  visibility: hidden;
+  opacity: 0;
+  transition-property: visibility, opacity, color;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}

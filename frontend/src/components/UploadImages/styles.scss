@@ -1,0 +1,245 @@
+.main-container {
+  position: relative;
+}
+
+.content {
+  position: relative;
+}
+
+// Zone
+.upload-zone-container {
+  position: relative;
+  z-index: 5;
+  min-height: 138px;
+}
+
+.upload-zone-container--hidden {
+  composes: upload-zone-container;
+  visibility: hidden;
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  opacity: 0;
+}
+
+.upload-zone-container--overlay {
+  composes: upload-zone-container;
+  visibility: visible;
+  position: absolute;
+  top: 8px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 1;
+}
+
+.upload-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 2px dashed #979797;
+  border-radius: 2px;
+  background-color: #fff;
+  text-align: center;
+  cursor: pointer;
+
+  &::before {
+    display: block;
+    content: ' ';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    left: 4px;
+    border: 2px dashed #fff;
+    border-radius: 2px;
+    opacity: 0;
+  }
+}
+
+.upload-zone--hover {
+  composes: upload-zone;
+  border-color: transparent;
+  background-color: rgba(0, 0, 0, 0.69);
+  color: #fff;
+
+  &::before {
+    opacity: 0.8;
+  }
+
+  .upload-zone-title {
+    color: #fff;
+    opacity: 1;
+  }
+}
+
+.upload-zone-title {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  color: evtcolor(gray, dark);
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.375;
+  opacity: 0.5;
+  transform: translate(0, -50%);
+}
+
+// Previews
+.previews-container {
+  position: relative;
+}
+
+// Preview
+.preview {
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+
+  &:hover {
+    .make-cover-btn {
+      visibility: visible;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .make-cover-btn--hidden {
+      visibility: hidden;
+      opacity: 0;
+      transform: translate3d(0, 100%, 0);
+    }
+
+    .remove-btn {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
+
+.preview--busy {
+  cursor: progress;
+
+  .make-cover-btn,
+  .remove-btn {
+    display: none;
+  }
+}
+
+.preview__busy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(#daeeec, 0.68);
+}
+
+.preview__busy__spinner {
+  display: inline-block;
+  width: auto;
+}
+
+.preview__loader {
+  background: #daeeec;
+  width: 100%;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 166px;
+}
+
+.preview__loader__spinner {
+  display: inline-block;
+}
+
+.preview-image {
+  width: 100%;
+  height: 166px;
+  background-position: center center;
+  background-size: cover;
+  background-color: rgba(evtcolor(green), 0.16);
+  box-shadow: inset 0 0 0 4px transparent;
+  transition: 0.3s box-shadow ease;
+}
+
+.is-cover {
+  box-shadow: inset 0 0 0 4px evtcolor(purple);
+}
+
+.remove-btn {
+  visibility: hidden;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  cursor: pointer;
+  transition-timing-function: ease;
+  transition-duration: 0.25s;
+  transition-property: opacity, visibility, transform, background;
+  transform: translate3d(0, 0, 0);
+
+  &:hover {
+    background: #000;
+  }
+
+  > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -5px;
+    margin-left: -5px;
+    color: #fff;
+    font-size: 10px;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.make-cover-btn {
+  display: inline-block;
+  visibility: hidden;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 7px 10px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.69);
+  color: #fff;
+  font-size: 1em;
+  line-height: 1.357142857;
+  opacity: 0;
+  cursor: pointer;
+  transition-timing-function: ease;
+  transition-duration: 0.25s;
+  transition-property: opacity, visibility, transform, background;
+  transform: translate3d(0, 70%, 0);
+
+  &:hover {
+    background: #000;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.add-photos-btn {
+  margin-top: 16px;
+}

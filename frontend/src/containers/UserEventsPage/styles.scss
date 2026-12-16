@@ -1,0 +1,84 @@
+.header {
+  display: flex;
+
+  flex-flow: row wrap;
+  align-items: baseline;
+}
+
+.header__links {
+  margin-left: auto;
+}
+
+.header__link {
+  display: inline-flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+
+  margin: 0 8px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.header__icon {
+  margin-right: 8px;
+}
+
+.cal-icon {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+}
+
+.my-calendar-link {
+  position: relative;
+
+  margin-left: 0;
+
+  padding-left: 38px;
+  padding-top: 12px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+
+  @media only screen and (min-width: 350px) {
+    margin-left: 16px;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Empty events holder
+*/
+
+.no-events {
+  margin-top: 24px;
+
+  text-align: center;
+}
+
+.no-events__icon {
+  margin-bottom: 24px;
+
+  opacity: 0.6;
+}
+
+.no-events__text {
+  margin-bottom: 24px;
+
+  font-size: 16px;
+  line-height: 1.375;
+}

@@ -1,0 +1,24 @@
+.button {
+  display: inline-flex;
+
+  align-items: center;
+
+  padding: 0;
+
+  color: evtcolor(green);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.button__text {
+  margin-top: 2px;
+
+  padding-left: 8px;
+}

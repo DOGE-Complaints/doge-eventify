@@ -1,0 +1,91 @@
+.form {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.all-sessions-checkbox {
+  margin-top: 4px;
+}
+
+.location-bloc {
+  margin-top: 24px;
+
+  &:first-child {
+    margin-top: 16px;
+  }
+}
+
+.location-title {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.location__header__icon {
+  margin-right: 4px;
+}
+
+.location__sessions-tree {
+  margin-top: 16px;
+}
+
+.period {
+  max-width: 264px;
+}
+
+.amount {
+  position: relative;
+
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+
+  margin: 8px 0;
+}
+
+.amount__input {
+  width: 88px;
+
+  margin-right: 8px;
+}
+
+.amount__label {
+  position: absolute;
+
+  top: 10px;
+  left: 97px;
+}
+
+.manage-forms-link {
+  display: inline-flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+
+  margin-top: 16px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.icon {
+  margin-right: 8px;
+}
+
+.form-select {
+  max-width: 514px;
+
+  margin: 8px 0;
+}

@@ -1,0 +1,46 @@
+$sidebar-padding: 6px;
+$sidebar-width: calc(260px + $sidebar-padding);
+
+.container {
+  @media (--sm) {
+    display: flex;
+
+    flex-flow: row wrap;
+  }
+}
+
+.header {
+  z-index: 1000;
+
+  margin-bottom: 8px;
+
+  min-height: 48px; // when header is sticky - hold space for it
+  width: 100%;
+}
+
+.sidebar {
+  padding-right: $sidebar-padding;
+
+  width: $sidebar-width;
+}
+
+.content {
+  @media (--sm) {
+    display: flex;
+
+    flex: 1;
+    flex-flow: column wrap;
+    align-self: flex-start;
+
+    max-width: calc(100% - #{$sidebar-width});
+  }
+}
+
+.content--wide {
+  width: 100%;
+  min-width: 100%;
+
+  @media (--sm){
+    max-width: 100%;
+  }
+}

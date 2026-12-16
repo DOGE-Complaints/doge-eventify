@@ -1,0 +1,181 @@
+$easing: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+
+.card {
+  display: block;
+
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  border: 1px solid #e1dfdf;
+  border-radius: 4px;
+
+  background: #fff;
+  color: evtcolor(gray, dark);
+
+  text-decoration: none;
+
+  transition: 0.3s border-color $easing;
+
+  &:hover {
+    z-index: 1;
+
+    border-color: rgba(evtcolor(gray), 0.8);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+
+    box-shadow: 0 12px 64px rgba(0, 0, 0, 0.12);
+
+    opacity: 0;
+
+    transition: 0.3s opacity $easing;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cover {
+  position: relative;
+
+  overflow: hidden;
+
+  width: 100%;
+  height: auto;
+
+  &::before {
+    display: block;
+
+    content: ' ';
+
+    // 21/9
+    padding-top: 42.8571429%;
+
+    width: 100%;
+    height: 0;
+  }
+}
+
+.cover__inner {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  bottom: 0;
+  left: -1px;
+
+  overflow: hidden;
+
+  background-color: rgba(evtcolor(gray, light), 0.1);
+}
+
+.cover__img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.desc {
+  position: relative;
+
+  overflow: hidden;
+
+  padding: 8px 8px 12px;
+}
+
+.title {
+  margin-bottom: 8px;
+
+  color: evtcolor(gray, dark);
+
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.formats {
+  margin-bottom: 8px;
+
+  color: evtcolor(gray);
+
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.375;
+
+  > span::after {
+    content: ', ';
+  }
+
+  > span:last-child::after {
+    display: none;
+  }
+}
+
+.tags {
+  $line-height: 1.357142857;
+
+  margin-bottom: 8px;
+  height: $line-height * 2.7em;
+  overflow: hidden;
+  line-height: $line-height;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: $line-height * 0.8em;
+    background: linear-gradient(0deg, white 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  &:empty {
+    height: 0;
+    margin-bottom: 0;
+  }
+
+  span {
+    line-height: $line-height;
+  }
+}
+
+.tags__item {
+  display: inline;
+
+  margin: 0;
+
+  padding: 0;
+
+  color: evtcolor(green);
+
+  font-size: 14px;
+
+  &::before {
+    content: '#';
+  }
+
+  &::after {
+    content: ', ';
+  }
+
+  &:last-child {
+    &::after {
+      display: none;
+    }
+  }
+}

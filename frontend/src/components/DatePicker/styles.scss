@@ -1,0 +1,325 @@
+/* DayPicker styles */
+
+.container {
+  display: block;
+  margin: auto;
+}
+
+.wrapper {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: row wrap;
+  justify-content: center;
+
+  padding: 0;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+
+  user-select: none;
+
+  @media (--sm) {
+    flex-wrap: nowrap;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.month {
+  display: table;
+
+  margin-bottom: 8px;
+
+  border-spacing: 0;
+  border-collapse: collapse;
+
+  user-select: none;
+
+  &:not(:last-child) {
+    margin-right: 16px;
+  }
+
+  @media (--xs-max){
+    & + & {
+      .weekdays {
+        display: none;
+      }
+
+      .caption {
+        padding-bottom: 8px;
+        height: auto;
+      }
+    }
+  }
+}
+
+.navBar {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  left: 2%;
+
+  padding: 0 .5rem;
+}
+
+.navButtonPrev,
+.navButtonNext {
+  position: absolute;
+
+  width: 1.5rem;
+  height: 1.5rem;
+
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+
+  cursor: pointer;
+}
+
+.navButtonPrev {
+  left: 1rem;
+
+  background-image: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+Cjxzdmcgd2lkdGg9IjI2cHgiIGhlaWdodD0iNTBweCIgdmlld0JveD0iMCAwIDI2IDUwIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOnNrZXRjaD0iaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoL25zIj4KICAgIDwhLS0gR2VuZXJhdG9yOiBTa2V0Y2ggMy4zLjIgKDEyMDQzKSAtIGh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaCAtLT4KICAgIDx0aXRsZT5wcmV2PC90aXRsZT4KICAgIDxkZXNjPkNyZWF0ZWQgd2l0aCBTa2V0Y2guPC9kZXNjPgogICAgPGRlZnM+PC9kZWZzPgogICAgPGcgaWQ9IlBhZ2UtMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc2tldGNoOnR5cGU9Ik1TUGFnZSI+CiAgICAgICAgPGcgaWQ9InByZXYiIHNrZXRjaDp0eXBlPSJNU0xheWVyR3JvdXAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzLjM5MzE5MywgMjUuMDAwMDAwKSBzY2FsZSgtMSwgMSkgdHJhbnNsYXRlKC0xMy4zOTMxOTMsIC0yNS4wMDAwMDApIHRyYW5zbGF0ZSgwLjg5MzE5MywgMC4wMDAwMDApIiBmaWxsPSIjNTY1QTVDIj4KICAgICAgICAgICAgPHBhdGggZD0iTTAsNDkuMTIzNzMzMSBMMCw0NS4zNjc0MzQ1IEwyMC4xMzE4NDU5LDI0LjcyMzA2MTIgTDAsNC4yMzEzODMxNCBMMCwwLjQ3NTA4NDQ1OSBMMjUsMjQuNzIzMDYxMiBMMCw0OS4xMjM3MzMxIEwwLDQ5LjEyMzczMzEgWiIgaWQ9InJpZ2h0IiBza2V0Y2g6dHlwZT0iTVNTaGFwZUdyb3VwIj48L3BhdGg+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4K');
+}
+
+.navButtonNext {
+  right: 1rem;
+
+  background-image: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+Cjxzdmcgd2lkdGg9IjI2cHgiIGhlaWdodD0iNTBweCIgdmlld0JveD0iMCAwIDI2IDUwIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOnNrZXRjaD0iaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoL25zIj4KICAgIDwhLS0gR2VuZXJhdG9yOiBTa2V0Y2ggMy4zLjIgKDEyMDQzKSAtIGh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaCAtLT4KICAgIDx0aXRsZT5uZXh0PC90aXRsZT4KICAgIDxkZXNjPkNyZWF0ZWQgd2l0aCBTa2V0Y2guPC9kZXNjPgogICAgPGRlZnM+PC9kZWZzPgogICAgPGcgaWQ9IlBhZ2UtMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc2tldGNoOnR5cGU9Ik1TUGFnZSI+CiAgICAgICAgPGcgaWQ9Im5leHQiIHNrZXRjaDp0eXBlPSJNU0xheWVyR3JvdXAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuOTUxNDUxLCAwLjAwMDAwMCkiIGZpbGw9IiM1NjVBNUMiPgogICAgICAgICAgICA8cGF0aCBkPSJNMCw0OS4xMjM3MzMxIEwwLDQ1LjM2NzQzNDUgTDIwLjEzMTg0NTksMjQuNzIzMDYxMiBMMCw0LjIzMTM4MzE0IEwwLDAuNDc1MDg0NDU5IEwyNSwyNC43MjMwNjEyIEwwLDQ5LjEyMzczMzEgTDAsNDkuMTIzNzMzMSBaIiBpZD0icmlnaHQiIHNrZXRjaDp0eXBlPSJNU1NoYXBlR3JvdXAiPjwvcGF0aD4KICAgICAgICA8L2c+CiAgICA8L2c+Cjwvc3ZnPgo=');
+}
+
+.navButtonInteractionDisabled {
+  display: none;
+}
+
+.caption {
+  display: table-caption;
+
+  padding-bottom: 5px;
+
+  height: 1.5rem;
+
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.weekdays {
+  display: table-header-group;
+}
+
+.weekdaysRow {
+  display: table-row;
+}
+
+.weekday {
+  display: table-cell;
+
+  padding: 10px 5px 5px;
+
+  color: evtcolor(gray, dark);
+
+  text-align: center;
+  font-weight: 600;
+  font-size: 1em;
+
+  > abbr {
+    border: 0;
+  }
+}
+
+.body {
+  display: table-row-group;
+}
+
+.week {
+  display: table-row;
+}
+
+.day {
+  display: table-cell;
+
+  position: relative;
+
+  padding: 9px 10px;
+
+  box-sizing: border-box;
+  min-width: 39px;
+
+  border: 1px solid #e8e8e8;
+  border-radius: 0;
+
+  background: #fff;
+
+  vertical-align: middle;
+  text-align: center;
+  line-height: 20px;
+  cursor: pointer;
+
+  transition-timing-function: ease;
+  transition-duration: 0.25s;
+  transition-property: color, background-color, border-color;
+
+  &:focus {
+    outline: none;
+  }
+
+  a {
+    color: inherit;
+
+    text-decoration: none;
+  }
+}
+
+.weekNumber {
+  display: table-cell;
+
+  padding: .5rem;
+
+  min-width: 1rem;
+
+  color: evtcolor(gray, dark);
+
+  vertical-align: middle;
+  text-align: right;
+  font-size: 0.75em;
+  cursor: pointer;
+}
+
+.interactionDisabled .day {
+  cursor: default;
+}
+
+.footer {
+  display: table-caption;
+
+  padding-top: .5rem;
+
+  caption-side: bottom;
+}
+
+.todayButton {
+  border: none;
+
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: evtcolor(green);
+
+  font-size: 0.875em;
+  cursor: pointer;
+}
+
+/* Default modifiers */
+
+.today {
+  color: evtcolor(green);
+}
+
+.disabled {
+  color: #e8e8e8;
+
+  cursor: default;
+}
+
+.outside {
+  border: none;
+
+  background: none;
+  color: transparent;
+
+  cursor: default;
+}
+
+.selected:not(.disabled):not(.outside):not(.special) {
+  border: 1px double evtcolor(green);
+
+  background-color: evtcolor(green);
+  color: #fff;
+}
+
+.special:not(.disabled):not(.outside) {
+  border: 1px double evtcolor(purple);
+
+  background-color: evtcolor(purple);
+  color: #fff;
+}
+
+
+/* DayPickerInput */
+
+.DayPickerInput {
+  display: inline-block;
+}
+
+.DayPickerInput-OverlayWrapper {
+  position: relative;
+}
+
+.DayPickerInput-Overlay {
+  position: absolute;
+  left: 0;
+
+  background: white;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .15);
+}
+
+/* Custom elements styles */
+
+.month-control-arrow {
+  display: inline-block;
+
+  padding: 0 10px;
+
+  font-size: 1.25em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.month-control-arrow-prev {
+  float: left;
+}
+
+.month-control-arrow-next {
+  float: right;
+}
+
+.datepicker-range {
+  flex-flow: row nowrap;
+
+  .selected:not(:hover):not(.disabled):not(.outside):not(.special):not(.from):not(.to) {
+    border: 1px solid rgba(evtcolor(green), 0.15);
+
+    background-color: rgba(evtcolor(green), 0.5);
+  }
+
+  .day {
+    transition: none;
+  }
+}
+
+.mobile-navbar {
+  top: 100%;
+  padding: 0;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 300px;
+  margin: auto;
+  margin-top: -8px;
+}
+
+.mobile-navbar__btn {
+  width: 50%;
+  min-width: 50%;
+  text-align: center;
+  padding: 16px 0 0;
+  margin: 0;
+}

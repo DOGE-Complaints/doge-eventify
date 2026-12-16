@@ -1,0 +1,72 @@
+.affix-wrapper {
+  z-index: 150;
+
+  padding-top: 12px;
+  padding-bottom: 4px;
+
+  background: #fff;
+}
+
+.affix-section {
+  display: flex;
+
+  align-items: center;
+
+  border-bottom: 1px solid #dbe0e0;
+}
+
+.nav-link {
+  display: inline-block;
+
+  position: relative;
+  top: 1px;
+
+  margin: 0 8px 0 0;
+
+  padding-bottom: 4px;
+
+  border-bottom: 3px solid transparent;
+
+  color: evtcolor(gray, dark);
+
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 16px;
+  opacity: 0.89;
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: color, border-color, opacity;
+
+  @media (--sm){
+    padding-bottom: 6px;
+    margin: 0 16px;
+    font-size: 20px;
+  }
+
+  &:first-child {
+    margin-left: 0;
+  }
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.nav-link--enabled {
+  &:hover {
+    border-color: evtcolor(purple);
+
+    color: evtcolor(purple);
+
+    opacity: 1;
+  }
+}
+
+.active {
+  border-color: evtcolor(purple);
+
+  color: evtcolor(purple);
+
+  opacity: 1;
+}

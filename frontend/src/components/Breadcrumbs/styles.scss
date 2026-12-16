@@ -1,0 +1,39 @@
+.container {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  line-height: 1.357142857;
+}
+
+.span-with-arrow {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.link {
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.link__text {
+  color: evtcolor(green);
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.link__text--disabled {
+  color: evtcolor(gray, dark);
+
+  &:hover {
+    color: evtcolor(gray, dark);
+  }
+}
+
+.arrow {
+  margin: 0 10px;
+}

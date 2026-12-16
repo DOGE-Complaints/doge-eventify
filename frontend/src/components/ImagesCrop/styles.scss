@@ -1,0 +1,455 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Crop module styles
+*/
+
+:global {
+  $drag-handle-width: 16px;
+  $drag-handle-height: 16px;
+  $drag-handle-background-colour: evtcolor(gray);
+  $drag-handle-border: 1px solid evtcolor(gray);
+  $drag-bar-size: 6px;
+  $cropped-area-overlay-color: rgba(0,0,0,0.5);
+  $mobile-max-width: 768px;
+  $drag-handle-mobile-width: calc($drag-handle-width + 8px);
+  $drag-handle-mobile-height: calc($drag-handle-height + 8px);
+  $drag-bar-mobile-size: calc($drag-bar-size + 8px);
+
+  .ReactCrop {
+    display: inline-block;
+
+    position: relative;
+
+    overflow: hidden;
+
+    max-width: 100%;
+
+    cursor: crosshair;
+
+    @media (max-width: $mobile-max-width) {
+      &__drag-handle {
+        width: $drag-handle-mobile-width;
+        height: $drag-handle-mobile-height;
+      }
+
+      .ord-nw {
+        margin-top: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-left: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-n {
+        margin-top: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-left: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-ne {
+        margin-top: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-right: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-e {
+        margin-top: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-right: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-se {
+        margin-right: calc(($drag-handle-mobile-width / 2) * -1);
+        margin-bottom: calc(($drag-handle-mobile-height / 2) * -1);
+      }
+
+      .ord-s {
+        margin-bottom: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-left: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-sw {
+        margin-bottom: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-left: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      .ord-w {
+        margin-top: calc(($drag-handle-mobile-height / 2) * -1);
+        margin-left: calc(($drag-handle-mobile-width / 2) * -1);
+      }
+
+      &__drag-bar.ord-n {
+        margin-top: calc(($drag-bar-mobile-size - 2) * -1);
+
+        height: $drag-bar-mobile-size;
+      }
+
+      &__drag-bar.ord-e {
+        margin-right: calc(($drag-bar-mobile-size - 2) * -1);
+
+        width: $drag-bar-mobile-size;
+      }
+
+      &__drag-bar.ord-s {
+        margin-bottom: calc(($drag-bar-mobile-size - 2) * -1);
+
+        height: $drag-bar-mobile-size;
+      }
+
+      &__drag-bar.ord-w {
+        margin-left: calc(($drag-bar-mobile-size - 2) * -1);
+
+        width: $drag-bar-mobile-size;
+      }
+    }
+
+    &--disabled {
+      cursor: inherit;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &__image {
+      display: block;
+
+      max-height: calc(100vh - 355px);
+
+      max-width: 100%;
+    }
+
+    &__image-copy {
+      position: absolute;
+      top: 0;
+      left: 0;
+
+      max-width: 100%;
+    }
+
+    &__crop-wrapper {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+
+      background-color: $cropped-area-overlay-color;
+    }
+
+    &__crop-selection {
+      position: absolute;
+      top: 0;
+      left: 0;
+
+      box-sizing: border-box;
+
+      border: 1px solid evtcolor(gray);
+
+      box-shadow: 0 0 0 9999em rgba(0, 0, 0, 0.5);
+
+      cursor: move;
+
+      transform: translate3d(0,0,0);
+
+      .ReactCrop--disabled & {
+        cursor: inherit;
+      }
+    }
+
+    &__drag-handle {
+      position: absolute;
+
+      box-sizing: border-box;
+      width: $drag-handle-width;
+      height: $drag-handle-height;
+
+      // This stops the borders disappearing when keyboard
+      // nudging.
+      outline: 1px solid transparent;
+      border: $drag-handle-border;
+
+      background-color: $drag-handle-background-colour;
+    }
+
+    .ord-nw {
+      top: 0;
+      left: 0;
+
+      margin-top: calc(($drag-handle-height / 2) * -1);
+      margin-left: calc(($drag-handle-width / 2) * -1);
+
+      cursor: nw-resize;
+    }
+
+    .ord-n {
+      top: 0;
+      left: 50%;
+
+      margin-top: calc(($drag-handle-height / 2) * -1);
+      margin-left: calc(($drag-handle-width / 2) * -1);
+
+      cursor: n-resize;
+    }
+
+    .ord-ne {
+      top: 0;
+      right: 0;
+
+      margin-top: calc(($drag-handle-height / 2) * -1);
+      margin-right: calc(($drag-handle-width / 2) * -1);
+
+      cursor: ne-resize;
+    }
+
+    .ord-e {
+      top: 50%;
+      right: 0;
+
+      margin-top: calc(($drag-handle-height / 2) * -1);
+      margin-right: calc(($drag-handle-width / 2) * -1);
+
+      cursor: e-resize;
+    }
+
+    .ord-se {
+      right: 0;
+      bottom: 0;
+
+      margin-right: calc(($drag-handle-width / 2) * -1);
+      margin-bottom: calc(($drag-handle-height / 2) * -1);
+
+      cursor: se-resize;
+    }
+
+    .ord-s {
+      bottom: 0;
+      left: 50%;
+
+      margin-bottom: calc(($drag-handle-height / 2) * -1);
+      margin-left: calc(($drag-handle-width / 2) * -1);
+
+      cursor: s-resize;
+    }
+
+    .ord-sw {
+      bottom: 0;
+      left: 0;
+
+      margin-bottom: calc(($drag-handle-height / 2) * -1);
+      margin-left: calc(($drag-handle-width / 2) * -1);
+
+      cursor: sw-resize;
+    }
+
+    .ord-w {
+      top: 50%;
+      left: 0;
+
+      margin-top: calc(($drag-handle-height / 2) * -1);
+      margin-left: calc(($drag-handle-width / 2) * -1);
+
+      cursor: w-resize;
+    }
+
+    // Use the same specificity as the ords above but just
+    // come after.
+    &__disabled &__drag-handle {
+      cursor: inherit;
+    }
+
+    &__drag-bar {
+      position: absolute;
+
+      &.ord-n {
+        top: 0;
+        left: 0;
+
+        margin-top: calc(($drag-bar-size - 2) * -1);
+
+        width: 100%;
+        height: $drag-bar-size;
+      }
+
+      &.ord-e {
+        top: 0;
+        right: 0;
+
+        margin-right: calc(($drag-bar-size - 2) * -1);
+
+        width: $drag-bar-size;
+        height: 100%;
+      }
+
+      &.ord-s {
+        bottom: 0;
+        left: 0;
+
+        margin-bottom: calc(($drag-bar-size - 2) * -1);
+
+        width: 100%;
+        height: $drag-bar-size;
+      }
+
+      &.ord-w {
+        top: 0;
+        left: 0;
+
+        margin-left: calc(($drag-bar-size - 2) * -1);
+
+        width: $drag-bar-size;
+        height: 100%;
+      }
+    }
+
+    &--new-crop &__drag-bar,
+    &--new-crop &__drag-handle,
+    &--fixed-aspect &__drag-bar {
+      display: none;
+    }
+
+    &--fixed-aspect &__drag-handle.ord-n,
+    &--fixed-aspect &__drag-handle.ord-e,
+    &--fixed-aspect &__drag-handle.ord-s,
+    &--fixed-aspect &__drag-handle.ord-w {
+      display: none;
+    }
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Styling
+*/
+
+.container {
+  position: relative;
+}
+
+.cropper {
+  margin-bottom: 16px;
+
+  text-align: center;
+}
+
+.previews-wrap {
+  display: flex;
+
+  flex-flow: row wrap;
+  align-items: stretch;
+
+  margin: 0 -8px;
+}
+
+.preview {
+  padding: 0 8px;
+
+  flex: 1;
+}
+
+.preview__caption {
+  margin-bottom: 8px;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.preview__caption__tooltip-handler {
+  display: inline-block;
+
+  position: relative;
+
+  margin-left: 6px;
+
+  width: 20px;
+  height: 20px;
+
+  border-radius: 50%;
+
+  background: evtcolor(gray);
+  color: #fff;
+
+  vertical-align: middle;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: default;
+}
+
+.tooltip {
+  z-index: 10000;
+  margin-top: 54px;
+}
+
+.preview__img {
+  position: relative;
+  z-index: 2;
+
+  overflow: hidden;
+
+  height: 0;
+
+  background-color: rgba(evtcolor(green), 0.16);
+
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::after {
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+
+    border: 4px solid transparent;
+
+    transition: 0.3s border ease;
+  }
+
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+
+    width: 100%;
+
+    opacity: 0;
+
+    transition: 0.3s opacity ease;
+  }
+}
+
+.preview__img--active {
+  &::after {
+    border: 4px solid evtcolor(purple);
+  }
+}
+
+.preview__img--show-img {
+  img {
+    opacity: 1;
+  }
+}
+
+.preview__img__placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  opacity: 0.5;
+
+  transform: translate(-50%, -50%);
+}
+
+.modal__inner {
+  overflow: hidden;
+}
+
+.modal-footer {
+  margin-top: 16px;
+}

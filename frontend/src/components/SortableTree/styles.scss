@@ -1,0 +1,226 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Tree
+*/
+
+.container {
+  min-height: 200px;
+  height: 80vh;
+  background: evtcolor(gray, light);
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Node
+*/
+
+.node {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: stretch;
+
+  padding-bottom: 1px;
+
+  width: 100%;
+  height: 100%;
+
+  user-select: none;
+
+  &::before {
+    display: block;
+    visibility: hidden;
+
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+
+    background: rgba(255, 255, 255, 0.32);
+
+    opacity: 0;
+    cursor: progress;
+
+    transition-timing-function: ease;
+    transition-duration: 0.3s;
+    transition-property: visibility, opacity;
+  }
+}
+
+.node--busy {
+  &::before {
+    visibility: visible;
+
+    opacity: 1;
+  }
+}
+
+.node--search-match {
+  .node__title {
+    color: evtcolor(purple);
+  }
+}
+
+@keyframes node-focus-animation {
+  50% {
+    background-color: evtcolor(green, pale);
+  }
+}
+
+.node--search-focus {
+  .node__depth-block,
+  .node__inner {
+    animation: node-focus-animation 0.25s ease;
+  }
+}
+
+.node__depth-block {
+  background: #fff;
+}
+
+.node__inner {
+  display: flex;
+
+  position: relative;
+
+  flex: 1;
+  flex-flow: row nowrap;
+  align-items: center;
+
+  padding: 8px 12px;
+
+  height: 48px;
+  background: #fff;
+}
+
+.node__inner--landing-pad-active,
+.node__inner--cancel-pad {
+  outline: none !important;
+  border: none !important;
+
+  box-shadow: none !important;
+
+  * {
+    opacity: 0.64 !important;
+  }
+
+  &::before {
+    content: ' ';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    left: 2px;
+    z-index: 1;
+  }
+}
+
+.node__inner--landing-pad-active {
+  &::before {
+    border: 1px solid evtcolor(gray, light);
+
+    background-color: rgba(evtcolor(gray), 0.16);
+  }
+}
+
+.node__inner--cancel-pad {
+  &::before {
+    background-color: rgba(evtcolor(red), 0.32);
+  }
+}
+
+.node__drag-handler {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+
+  cursor: move;
+  cursor: grab;
+}
+
+.node__arrow {
+  display: flex;
+
+  z-index: 2;
+
+  margin: 0 0 0 -8px;
+
+  padding: 8px;
+
+  color: evtcolor(green);
+
+  line-height: 1;
+
+  transition: 0.3s transform ease;
+  transform: rotate(-90deg);
+}
+
+.node__arrow--expanded {
+  transform: rotate(0deg);
+}
+
+.node__checkbox {
+  display: flex;
+
+  z-index: 2;
+
+  margin-right: 8px;
+
+  line-height: 1;
+}
+
+.node__title {
+  flex: 1;
+
+  padding: 4px 0;
+
+  color: evtcolor(green);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+}
+
+button.node__title__element {
+  padding: 0;
+  z-index: 2;
+  text-align: left;
+  position: relative;
+
+  cursor: pointer;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Fix vendor styles
+*/
+
+:global {
+  .rst__lineBlock {
+    display: none;
+  }
+
+  .rst__nodeContent {
+    width: 100%;
+  }
+
+  .rst__highlightLineVertical,
+  .rst__highlightTopLeftCorner,
+  .rst__highlightBottomLeftCorner {
+    display: none;
+  }
+
+  .rst__placeholder,
+  .rst__placeholderLandingPad {
+    display: none;
+  }
+}

@@ -1,0 +1,544 @@
+$menu-padding-x: 16px;
+
+// Container
+.container {
+  position: relative;
+
+  overflow: hidden;
+}
+
+.containerOpen {
+  .input {
+    outline: none;
+
+    opacity: 1;
+  }
+
+  .inputFocusIndicator {
+    opacity: 1;
+  }
+
+  .inputClearButton {
+    visibility: visible;
+
+    opacity: 1;
+
+    transform: translate(0, -50%) rotate(0deg);
+  }
+}
+
+// Input
+.inputContainer {
+  position: relative;
+
+  background-color: #fff;
+
+  transition: 0.3s background-color ease;
+
+  @media (--md){
+    &:hover {
+      background-color: rgba(22, 150, 136, 0.04);
+    }
+  }
+}
+
+.inputContainerEmbedded {
+  .input,
+  .inputOverlay {
+    border: 0;
+  }
+}
+
+.input {
+  padding: 8px 8px 8px 14px;
+
+  min-height: 46px;
+  width: 100%;
+
+  border: 1px solid evtcolor(gray, light);
+
+  color: evtcolor(gray, dark);
+
+  font-size: 16px;
+  line-height: 1.357142857;
+  opacity: 0;
+  cursor: pointer;
+
+  transition: 0.3s opacity ease;
+
+  -webkit-appearance: none;
+
+  @media (--sm){
+    font-size: 14px;
+  }
+
+  &::-ms-clear {
+    display: none;
+  }
+}
+
+.inputOpen {
+  cursor: auto;
+}
+
+.inputOpen,
+.inputFocused {
+  outline: none;
+
+  opacity: 1;
+
+  & + .inputFocusIndicator {
+    opacity: 1;
+  }
+
+  & ~ .inputClearButton {
+    visibility: visible;
+
+    opacity: 1;
+
+    transform: translate(0, -50%) rotate(0deg);
+  }
+}
+
+.inputFocusIndicator {
+  display: block;
+
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: evtcolor(green);
+
+  opacity: 0;
+
+  transition: 0.3s opacity ease;
+}
+
+@keyframes inputFocusIndicatorLoading {
+  from {
+    left: 0;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+.inputFocusIndicatorLoading {
+  .inputFocusIndicatorDot {
+    opacity: 1;
+
+    animation-name: inputFocusIndicatorLoading;
+    animation-duration: 1.8s;
+    animation-timing-function: ease;
+    animation-iteration-count: infinite;
+
+    &:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    &:nth-child(2) {
+      animation-delay: 0.35s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.7s;
+    }
+  }
+}
+
+.inputFocusIndicatorDot {
+  position: absolute;
+
+  width: 6px;
+  height: 100%;
+
+  background: evtcolor(green, pale);
+
+  opacity: 0;
+
+  transition: 0.3s opacity ease;
+  transform: translate3d(0, 0, 0);
+}
+
+.inputClearButton {
+  visibility: hidden;
+
+  position: absolute;
+  top: 50%;
+  right: 4px;
+
+  padding: 8px;
+
+  opacity: 0;
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: visibility, opacity, transform;
+  transform: translate(0, -50%) rotate(-90deg);
+}
+
+// Input overlay
+.inputOverlay {
+  display: flex;
+  visibility: visible;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 8px 8px 8px 14px;
+
+  border: 1px solid evtcolor(gray, light);
+
+  color: evtcolor(gray, dark);
+
+  font-size: 16px;
+  line-height: 1.357142857;
+  opacity: 1;
+  cursor: pointer;
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: visibility, opacity;
+
+  @media (--sm){
+    font-size: 14px;
+  }
+}
+
+.inputOverlayTitle {
+  transition: 0.3s transform ease;
+  transform: scale(1);
+}
+
+.inputOverlayCounter {
+  display: inline-block;
+
+  position: relative;
+
+  flex-shrink: 0;
+  align-items: center;
+
+  margin-left: 12px;
+
+  width: 20px;
+  height: 20px;
+
+  color: #fff;
+
+  text-align: center;
+  font-weight: normal;
+  font-size: 1em;
+  line-height: 20px;
+
+  transition: 0.3s transform ease;
+  transform: scale(1);
+
+  &::before {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    padding-top: 100%;
+
+    width: 100%;
+    height: 0;
+
+    border-radius: 50%;
+
+    background: evtcolor(purple);
+
+    transform: translate(-50%, -50%);
+  }
+}
+
+.inputOverlayCounterVal {
+  position: relative;
+  z-index: 1;
+}
+
+.inputOverlayArrow {
+  margin-left: auto;
+
+  transition: 0.3s transform ease;
+  transform: rotate(0deg);
+}
+
+.inputOverlayHide {
+  visibility: hidden;
+
+  opacity: 0;
+
+  .inputOverlayCounter {
+    transform: scale(0.85);
+  }
+
+  .inputOverlayTitle {
+    transform: scale(0.95);
+  }
+
+  .inputOverlayArrow {
+    transform: rotate(180deg);
+  }
+}
+
+// Suggestions container
+.suggestionsContainer {
+  visibility: hidden;
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+
+  padding-top: 4px;
+
+  width: 100%;
+
+  border-left: 1px solid evtcolor(gray, light);
+  border-right: 1px solid evtcolor(gray, light);
+  border-bottom: 1px solid evtcolor(gray, light);
+
+  background-color: #fff;
+
+  opacity: 0;
+
+  transition: 0.3s visibility ease, 0.3s opacity ease;
+
+  @media (--md){
+    box-shadow: 0 0 0 1px evtcolor(gray, light);
+    border: 0;
+  }
+}
+
+.suggestionsContainerOpen {
+  visibility: visible;
+
+  opacity: 1;
+}
+
+.suggestionsContainerSection {
+  overflow: auto;
+
+  padding: 6px 0;
+
+  max-height: 188px;
+
+  border-top: 1px solid evtcolor(gray, light);
+
+  @media (--md){
+    max-height: 308px;
+  }
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.suggestionsContainerFooter {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 8px $menu-padding-x 12px;
+
+  border-top: 1px solid evtcolor(gray, light);
+}
+
+// Suggestions list
+.suggestionsList {
+  margin: 0;
+
+  padding: 0;
+
+  list-style-type: none;
+}
+
+// Suggestion
+.suggestionWrap {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.suggestion {
+  padding: 8px $menu-padding-x;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 16px;
+  line-height: 1.357142857;
+  cursor: pointer;
+
+  transition: 0.3s color ease;
+
+  @media (--sm) {
+    font-size: 14px;
+
+    padding: 6px $menu-padding-x;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}
+
+.suggestionLabel {
+  padding-left: 8px;
+
+  &:only-child {
+    padding-left: 0;
+  }
+}
+
+.suggestionFirst {
+}
+
+.suggestionHighlighted {
+  @media (--md){
+    color: evtcolor(purple);
+  }
+}
+
+// Section
+.sectionContainer {
+}
+
+.sectionContainerFirst {
+}
+
+.sectionTitle {
+}
+
+// Button
+.button {
+  display: inline-block;
+
+  padding: 0;
+
+  color: evtcolor(green);
+
+  font-size: 16px;
+  line-height: 1.357142857;
+
+  transition: 0.3s color ease;
+
+  @media (--md){
+    font-size: 14px;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}
+
+// Show more button
+.showMoreButton {
+  margin-left: 34px;
+
+  padding: 0 8px 8px;
+  text-align: left;
+}
+
+// No results message
+.noResultsMessage {
+  padding: 4px 0;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 16px;
+  line-height: 1.357142857;
+
+  @media (--md) {
+    padding: 4px $menu-padding-x 4px;
+    font-size: 14px;
+  }
+}
+
+// Overlay menu container
+.overlayMenuContainer {
+  position: absolute;
+  z-index: 920;
+
+  .suggestionsContainer {
+    position: static;
+  }
+}
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Menu
+*/
+
+.menu-container {
+  visibility: hidden;
+
+  position: absolute;
+  z-index: 10;
+
+  width: 100%;
+
+  border-top: 1px solid evtcolor(gray, light);
+
+  background-color: #fff;
+
+  opacity: 0;
+
+  transition: 0.3s visibility ease, 0.3s opacity ease;
+
+  .menu-container {
+    border-top: 0;
+  }
+}
+
+.menu-container--show {
+  visibility: visible;
+
+  opacity: 1;
+}
+
+.menu {
+  border: 1px solid evtcolor(gray, light);
+  border-top: 0;
+}
+
+.menu__suggestions {
+  overflow: auto;
+
+  padding: 10px 0;
+
+  max-height: 308px;
+}
+
+.menu__footer {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px $menu-padding-x 12px;
+
+  border-top: 1px solid evtcolor(gray, light);
+}

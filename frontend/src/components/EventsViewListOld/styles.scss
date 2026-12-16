@@ -1,0 +1,182 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Variables
+*/
+$header-col-green-color: #a7eae0;
+$header-col-blue-color: #a9d8e6;
+$header-col-orange-color: #f1dac3;
+$col-green-color: #e2f8f5;
+$col-blue-color: #e4f0f4;
+$col-orange-color: #faf2ea;
+
+// Container
+.events {
+  position: relative;
+
+  margin-right: -8px;
+  margin-left: -8px;
+
+  @media (--sm) {
+    display: flex;
+
+    flex: 1;
+    flex-flow: column wrap;
+
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+
+.empty-list-message {
+  position: relative;
+  z-index: 1;
+
+  padding: 16px 8px;
+
+  color: evtcolor(gray, dark);
+
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.357142857;
+}
+
+// List
+.events__list {
+  position: relative;
+  z-index: 1;
+
+  padding-top: 4px;
+
+  min-height: 100vh;
+
+  @media (--sm) {
+    flex: 1;
+  }
+}
+
+.events__list__date {
+  padding: 2px 6px 16px;
+
+  color: evtcolor(gray, dark);
+
+  font-weight: normal;
+  font-size: 20px;
+  line-height: 1.35;
+
+  @media (--md) {
+    padding: 2px 4px 16px;
+  }
+}
+
+.events__list__row {
+  display: flex;
+
+  flex-flow: row wrap;
+
+  min-width: 100%;
+
+  @media (--md) {
+    margin-right: -4px;
+    margin-left: -4px;
+  }
+}
+
+.events__list__row__col {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: column wrap;
+  flex-basis: auto;
+
+  padding: 0 4px 12px;
+
+  @media (--md) {
+    padding: 0 6px 12px;
+  }
+}
+
+// Loading holders
+.holders {
+  display: flex;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+
+  flex-flow: row nowrap;
+
+  overflow: hidden;
+}
+
+.holders__col {
+  flex-basis: 50%;
+
+  padding: 6px;
+
+  max-width: 50%;
+  width: 50%;
+
+  @media (--md) {
+    flex-basis: 33.333333333%;
+
+    padding: 8px;
+
+    max-width: 33.333333333%;
+    width: 33.333333333%;
+  }
+}
+
+.holder {
+  position: relative;
+
+  overflow: hidden;
+
+  margin-bottom: 12px;
+
+  padding-bottom: 100%;
+
+  width: 100%;
+  height: 0;
+
+  border: 1px solid #e4e3e3;
+  border-radius: 4px;
+
+  background: rgba(evtcolor(gray, light), 0.5);
+}
+
+.holder_rows {
+  position: absolute;
+  top: 55%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  border: 1.33em solid #fff;
+
+  &::before {
+    display: block;
+
+    content: ' ';
+
+    height: 100%;
+
+    background-image: linear-gradient(to bottom, transparent 0, transparent 10%, #fff 10%, #fff 30%, transparent 30%, transparent 40%, #fff 40%, #fff 60%, transparent 60%, transparent 70%, #fff 70%, #fff 90%, transparent 90%, transparent 100%);
+  }
+
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 25%;
+
+    height: 12%;
+
+    background: #fff;
+  }
+}

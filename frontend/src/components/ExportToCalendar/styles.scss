@@ -1,0 +1,41 @@
+.buttons-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.buttons-container__button {
+  display: flex;
+  align-items: center;
+
+  width: auto;
+  height: 56px;
+
+  margin-bottom: 8px;
+
+  border-radius: 4px;
+
+  text-decoration: none;
+  color: inherit;
+
+  background-color: rgba(evtcolor(green, normal), 0.08);
+
+  &:last-child {
+      margin-bottom: 0;
+    }
+
+  &:hover {
+    background: rgba(evtcolor(green, normal), 0.16);
+  }
+}
+
+.cal-icon {
+  padding-left: 12px;
+}
+
+.button-label {
+  font-size: 16px;
+
+  padding-left: 18px;
+}
+
+

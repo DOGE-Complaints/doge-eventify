@@ -1,0 +1,71 @@
+.table {
+  min-width: 100%;
+
+  border-collapse: collapse;
+
+  background: #fff;
+  color: evtcolor(gray, dark);
+
+  font-size: 1em;
+  line-height: 1.357142857;
+
+  @media (--sm){
+    min-width: 0;
+  }
+
+  :global {
+    td {
+      position: relative;
+
+      border: 1px solid #E8E8E8;
+
+      vertical-align: middle;
+      text-align: center;
+    }
+  }
+}
+
+.td-inner {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  margin: -1px;
+
+  padding: 8px;
+
+  min-width: 23px;
+  min-height: 23px;
+
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gray {
+  background: #F8F8F8;
+
+  font-weight: 600;
+}
+
+.checked {
+  background: evtcolor(green);
+  color: #fff;
+}
+
+.label {
+  margin: 0;
+
+  padding: 0;
+
+  width: 100%;
+  height: 100%;
+
+  font-size: 100%;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.hidden-checkbox {
+  display: none;
+}

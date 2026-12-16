@@ -1,0 +1,67 @@
+.container {
+ position: relative;
+
+ margin-top: -6px;
+ margin-right: -6px;
+}
+
+.title {
+  margin-bottom: 8px;
+
+  font-size: 16px;
+  color: evtcolor(green);
+}
+
+.location {
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.time {
+  margin-bottom: 2px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.location-icon {
+  margin-right: 8px;
+}
+
+.calendar-icon-container {
+  padding: 0px;
+  margin-left: 32px;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 6px;
+}
+
+.cross {
+  position: absolute;
+  right: 0px;
+
+  padding: 0;
+
+  color: evtcolor(gray);
+
+  font-size: 10px;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.edit-link {
+  position: absolute;
+  right: 0;
+  bottom: -16px;
+}

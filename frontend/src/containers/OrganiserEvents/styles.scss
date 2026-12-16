@@ -1,0 +1,17 @@
+.container {
+  background: #fff;
+}
+
+.heading {
+  @media (--md) {
+    max-width: 1080px;
+  }
+}
+
+.list-container-inner {
+  margin-right: 0;
+}
+
+.no-events {
+  text-align: center;
+}

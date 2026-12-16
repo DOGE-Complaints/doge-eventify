@@ -1,0 +1,83 @@
+.container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 650;
+
+  width: 100%;
+
+  border-bottom: 1px solid #d8d8d8;
+
+  background: #fafaf9;
+}
+
+.inner {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 0;
+
+  width: 100%;
+}
+
+// Go back
+.go-back-btn {
+  display: inline-flex;
+
+  align-items: center;
+
+  color: evtcolor(green);
+
+  font-size: 16px;
+  line-height: 1.375;
+
+  transition: 0.3s color ease;
+
+  @media (--md) {
+    cursor: pointer;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &::before {
+    content: '←';
+
+    margin-right: 4px;
+
+    font-size: 1.125em;
+  }
+}
+
+// Create profile
+.create-profile-btn {
+  display: none;
+
+  padding: 8px 32px;
+
+  border-radius: 50px;
+
+  background-color: evtcolor(green);
+  color: #fff;
+
+  font-weight: normal;
+  font-size: 16px;
+  line-height: 1.375;
+
+  transition: 0.3s background-color ease;
+
+  @media (--sm) {
+    display: block;
+
+    &:hover {
+      background-color: evtcolor(green, dark);
+    }
+  }
+}

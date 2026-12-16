@@ -1,0 +1,27 @@
+# Auto-generated stuff
+node_modules
+/build
+*.log
+*.tmp
+.next
+/coverage
+stats.json
+/root-static/manifest.json
+/root-static/translations
+
+# Mac OS Files
+._*
+.DS_Store
+
+# IDE, vagrant
+.vagrant
+.idea
+
+# Don't ignore yarn lock
+!yarn.lock
+
+# Local tools
+/gen
+
+.tern-project
+config.cson

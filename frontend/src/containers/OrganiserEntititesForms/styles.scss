@@ -1,0 +1,33 @@
+.col--left {
+  margin-right: auto;
+}
+
+.privacy-col {
+  margin-bottom: 12px;
+  width: 100%;
+
+  @media (--sm){
+    width: auto;
+    margin-bottom: 0;
+  }
+}
+
+.privacy-link {
+  display: flex;
+  align-items: center;
+
+  color: evtcolor(green);
+  text-decoration: none;
+
+  @media (--sm){
+    margin-top: 8px;
+  }
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  img {
+    margin-right: 8px;
+  }
+}

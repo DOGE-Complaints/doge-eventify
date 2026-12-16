@@ -1,0 +1,57 @@
+.social-buttons {
+  position: relative;
+
+  margin-top: 14px;
+
+  line-height: 1;
+}
+
+.social-buttons--wo-title {
+  margin-top: 0;
+}
+
+.social-buttons-title {
+  overflow: hidden;
+
+  margin-bottom: 16px;
+
+  text-align: center;
+
+  > span {
+    display: inline-block;
+
+    position: relative;
+
+    color: evtcolor(gray, dark);
+
+    font-size: 1em;
+    line-height: 1.367142857;
+
+    &::before,
+    &::after {
+      display: block;
+
+      content: ' ';
+      position: absolute;
+      top: 50%;
+
+      width: 250%;
+      height: 1px;
+
+      background: #D8D8D8;
+    }
+
+    &::before {
+      left: 100%;
+
+      margin-left: 8px;
+    }
+
+    &::after {
+      right: 100%;
+
+      margin-right: 8px;
+    }
+  }
+}
+

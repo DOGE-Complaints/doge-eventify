@@ -1,0 +1,233 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Label
+*/
+
+.label {
+  display: inline-flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: flex-start;
+
+  cursor: pointer;
+
+  transform: translate3d(0, 0, 0);
+
+  user-select: none;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.label--mobile {
+  .icon-wrap {
+    font-size: 0;
+  }
+
+  .title {
+    line-height: 22px;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Title
+*/
+
+.title {
+  display: inline-block;
+
+  order: 2;
+
+  padding-left: 8px;
+
+  color: evtcolor(gray, dark);
+
+  vertical-align: baseline;
+  font-weight: normal;
+  font-size: 1em;
+  line-height: 19px;
+}
+
+.title--before {
+  order: 1;
+
+  padding-right: 8px;
+  padding-left: 0;
+}
+
+.title--custom {
+  padding: 0;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Checkbox icon
+*/
+
+.icon-wrap {
+  display: inline-flex;
+
+  flex-flow: row nowrap;
+  padding: 0;
+
+  font-size: 1em;
+  line-height: 1;
+}
+
+.icon {
+  display: inline-block;
+
+  position: relative;
+
+  order: 1;
+
+  margin: 0;
+
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+
+  border: 1px solid evtcolor(gray);
+  border-radius: 2px;
+
+  background: #fff;
+
+  font-size: inherit;
+  line-height: inherit;
+
+  transform: translate3d(0, 0, 0);
+
+  // Indeterminate state square
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+
+    margin: auto;
+
+    width: 10px;
+    height: 10px;
+
+    background-color: evtcolor(green);
+
+    opacity: 0;
+
+    transition-timing-function: ease;
+    transition-duration: 0.3s;
+    transition-property: opacity, transform;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+}
+
+.icon--indeterminate {
+  &::after {
+    opacity: 1;
+
+    transform: scale(1);
+  }
+}
+
+.icon--checked {
+  .icon__daw {
+    opacity: 1;
+
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.icon--disabled {
+  opacity: 0.5;
+}
+
+.icon--after {
+  order: 2;
+}
+
+.icon__daw {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+
+  margin-top: 1px;
+
+  color: evtcolor(green);
+
+  font-size: 13px;
+  opacity: 0;
+
+  transition-timing-function: ease;
+  transition-duration: 0.2s;
+  transition-property: opacity, transform;
+  transform: translate3d(0, -85%, 0);
+}
+
+// Color themes
+.icon--color-theme {
+  .icon__daw {
+    color: #fff;
+  }
+
+  &::after {
+    background-color: #fff;
+  }
+}
+
+.icon--green {
+  composes: icon--color-theme;
+
+  border-color: evtcolor(green);
+
+  background: evtcolor(green);
+}
+
+.icon--purple {
+  composes: icon--color-theme;
+
+  border-color: evtcolor(purple);
+
+  background: evtcolor(purple);
+}
+
+.icon--orange {
+  composes: icon--color-theme;
+
+  border-color: evtcolor(orange);
+
+  background: evtcolor(orange);
+}
+
+.icon--blue {
+  composes: icon--color-theme;
+
+  border-color: evtcolor(blue);
+
+  background: evtcolor(blue);
+}
+
+.icon--pink {
+  composes: icon--color-theme;
+
+  border-color: evtcolor(pink);
+
+  background: evtcolor(pink);
+}
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Input element
+*/
+
+.input {
+  display: none;
+}
+
+.star {
+  color: evtcolor(red);
+}

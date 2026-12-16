@@ -1,0 +1,27 @@
+.link {
+  display: inline-flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+
+  margin: 0 8px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.icon {
+  margin-right: 8px;
+}

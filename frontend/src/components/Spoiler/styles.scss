@@ -1,0 +1,58 @@
+.toggler-container {
+  position: relative;
+
+  margin-bottom: 10px;
+}
+
+.toggler {
+  display: inline;
+
+  color: evtcolor(green);
+
+  cursor: pointer;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+
+    &::after {
+      border-color: evtcolor(purple) transparent transparent;
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &::after {
+    content: "";
+
+    display: inline-block;
+
+    margin-left: 7px;
+
+    width: 0;
+    height: 0;
+
+    border-width: 6px 5px 0;
+    border-style: solid;
+    border-color: evtcolor(green) transparent transparent;
+
+    transition: 0.3s border-color ease, 0.3s transform ease;
+  }
+}
+
+.toggler--is-open {
+  &::after {
+    transform: rotate(180deg);
+  }
+}
+
+.spoiler-container {
+  color: evtcolor(gray, dark);
+}
+
+.spoiler-container--is-open {
+  margin-bottom: 23px;
+}

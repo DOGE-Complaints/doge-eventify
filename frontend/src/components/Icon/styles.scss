@@ -1,0 +1,165 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Container
+*/
+
+.container {
+  display: inline-flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+
+  border: 0;
+  border-radius: 0;
+
+  box-shadow: 0;
+
+  text-decoration: none;
+  font-weight: normal;
+  font-style: normal;
+  font-stretch: normal;
+  line-height: 1;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.container--default {
+  margin: 0;
+
+  padding: 0;
+
+  font-size: inherit;
+}
+
+.container--wide {
+  display: flex;
+
+  width: 100%;
+}
+
+button.container--disabled {
+  cursor: not-allowed;
+  opacity: 0.88;
+}
+
+.icon-align-left {
+  justify-content: flex-start;
+}
+
+.icon-align-center {
+  justify-content: center;
+}
+
+.icon-align-right {
+  justify-content: flex-end;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Icon
+*/
+
+// sizes
+.size-sm {
+  font-size: 1em;
+}
+
+.size-md {
+  font-size: 1.3em;
+}
+
+.size-lg {
+  font-size: 1.6em;
+}
+
+.size-2x {
+  line-height: 2;
+
+  &::before {
+    font-size: 2em;
+  }
+}
+
+.size-3x {
+  line-height: 3;
+
+  &::before {
+    font-size: 3em;
+  }
+}
+
+// colors
+.color-green {
+  color: evtcolor(green);
+}
+
+.color-green-light {
+  color: evtcolor(green, light);
+}
+
+.color-green-dark {
+  color: evtcolor(green, dark);
+}
+
+.color-purple {
+  color: evtcolor(purple);
+}
+
+.color-purple-dark {
+  color: evtcolor(purple, dark);
+}
+
+.color-orange {
+  color: evtcolor(orange);
+}
+
+.color-orange-dark {
+  color: evtcolor(orange, dark);
+}
+
+.color-gray {
+  color: evtcolor(gray);
+}
+
+.color-gray-dark {
+  color: evtcolor(gray, dark);
+}
+
+.color-gray-light {
+  color: evtcolor(gray, light);
+}
+
+.color-red {
+  color: evtcolor(red);
+}
+
+.color-black {
+  color: #333;
+}
+
+.color-inherit {
+  color: inherit;
+}
+
+// flip
+.flip-horizontal {
+  transform: scale(-1, 1);
+}
+
+.flip-vertical {
+  transform: scale(1, -1);
+}
+
+// rotate
+.rotate-90 {
+  transform: rotate(90deg);
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.rotate-270 {
+  transform: rotate(270deg);
+}

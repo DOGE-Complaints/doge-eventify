@@ -1,0 +1,991 @@
+// Default react-select variables
+// control options
+$select-input-bg:                   #fff !default;
+$select-input-bg-disabled:          #f9f9f9 !default;
+$select-input-bg-focus:             $select-input-bg !default;
+$select-input-border-color:         #ccc !default;
+$select-input-border-radius:        4px !default;
+$select-input-border-focus:         #08c !default; // blue
+$select-input-box-shadow-focus:     inset 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 5px -1px fade($select-input-border-focus, 50%) !default;
+$select-input-border-width:         1px !default;
+$select-input-height:               36px !default;
+$select-input-internal-height:      calc($select-input-height - ($select-input-border-width * 2)) !default;
+$select-input-placeholder:          #aaa !default;
+$select-text-color:                 #333 !default;
+$select-link-hover-color:           $select-input-border-focus !default;
+$select-input-hover-box-shadow:     0 1px 0 rgba(0, 0, 0, 0.06) !default;
+
+$select-padding-vertical:           8px !default;
+$select-padding-horizontal:         10px !default;
+
+// menu options
+$select-menu-zindex:                1000 !default;
+$select-menu-max-height:            200px !default;
+$select-menu-box-shadow:            $select-input-hover-box-shadow !default;
+
+$select-option-color:               color($select-text-color tint(20%)) !default;
+$select-option-bg:                  $select-input-bg !default;
+$select-option-focused-color:       $select-text-color !default;
+$select-option-focused-bg:          #f2f9fc !default; // pale blue
+$select-option-selected-color:      $select-text-color !default;
+$select-option-selected-bg:         #f5faff !default; // lightest blue
+$select-option-disabled-color:      color($select-text-color tint(60%)) !default;
+
+$select-noresults-color:            color($select-text-color tint(40%)) !default;
+
+// clear "x" button
+$select-clear-size:                 calc($select-input-height / 2) !default;
+$select-clear-color:                #999 !default;
+$select-clear-hover-color:          #D0021B !default; // red
+$select-clear-width:                calc($select-input-internal-height / 2) !default;
+
+// arrow indicator
+$select-arrow-color:                #999 !default;
+$select-arrow-color-hover:          #666 !default;
+$select-arrow-width:                5px !default;
+
+// loading indicator
+$select-loading-size:               16px !default;
+$select-loading-color:              $select-text-color !default;
+$select-loading-color-bg:           $select-input-border-color !default;
+
+// multi-select item
+$select-item-border-radius:         2px !default;
+$select-item-gutter:                5px !default;
+$select-item-padding-vertical:      2px !default;
+$select-item-padding-horizontal:    5px !default;
+$select-item-font-size:             .9em !default;
+$select-item-color:                 #08c !default; // pale blue
+$select-item-bg:                    #f2f9fc !default;
+$select-item-border-color:          color($select-item-bg shade(10%)) !default;
+$select-item-hover-color:           color($select-item-color shade(5%)) !default; // pale blue
+$select-item-hover-bg:              color($select-item-bg shade(5%)) !default;
+$select-item-disabled-color:        #333 !default;
+$select-item-disabled-bg:           #fcfcfc !default;
+$select-item-disabled-border-color: color($select-item-disabled-bg shade(10%)) !default;
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Custom
+*/
+// control options
+$select-input-bg-disabled:          #f5f5f5;
+$select-input-border-color:         evtcolor(gray, light);
+$select-input-border-radius:        2px;
+$select-input-border-focus:         evtcolor(gray, light);
+$select-input-placeholder:          evtcolor(gray);
+$select-text-color:                 evtcolor(gray, dark);
+$select-input-height:               34px;
+
+$select-padding-vertical:           8px;
+$select-padding-horizontal:         11px;
+
+// menu options
+$select-menu-max-height:            200px;
+
+$select-option-color:               $select-text-color;
+$select-option-bg:                  $select-input-bg;
+$select-option-focused-color:       $select-text-color;
+$select-option-focused-bg:          #eee; // pale blue
+$select-option-selected-color:      $select-text-color;
+$select-option-selected-bg:         none; // lightest blue
+$select-option-disabled-color:      color($select-text-color tint(60%));
+
+$select-noresults-color:            color($select-text-color tint(40%));
+
+// clear "x" button
+$select-clear-size:                 calc($select-input-height / 2);
+$select-clear-color:                #999;
+$select-clear-hover-color:          #D0021B; // red
+$select-clear-width:                calc($select-input-internal-height / 2);
+
+// arrow indicator
+$select-arrow-color:                evtcolor(green);
+$select-arrow-color-hover:          #666;
+$select-arrow-width:                5px;
+
+// loading indicator
+$select-loading-size:               14px;
+$select-loading-color:              $select-text-color;
+$select-loading-color-bg:           $select-input-border-color;
+
+// multi-select item
+$select-item-border-radius:         4px;
+$select-item-gutter:                5px;
+$select-item-padding-vertical:      2px;
+$select-item-padding-horizontal:    5px;
+$select-item-font-size:             14px;
+$select-item-color:                 evtcolor(gray, dark);
+$select-item-bg:                    #fff;
+$select-item-border-color:          evtcolor(gray);
+$select-item-hover-color:           #333;
+$select-item-hover-bg:              $select-item-bg;
+$select-item-disabled-color:        #ccc;
+$select-item-disabled-bg:           #fcfcfc;
+$select-item-disabled-border-color: color($select-item-disabled-bg shade(10%));
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Default styles
+*/
+
+.container {
+  :global {
+    .Select {
+      position: relative;
+
+      // disable some browser-specific behaviours that break the input
+      input::-webkit-contacts-auto-fill-button,
+      input::-webkit-credentials-auto-fill-button {
+        display: none !important;
+      }
+      input::-ms-clear {
+        display: none !important;
+      }
+      input::-ms-reveal {
+        display: none !important;
+      }
+
+      // preferred box model
+      &,
+      & div,
+      & input,
+      & span {
+        box-sizing: border-box;
+      }
+
+      // handle disabled state
+      &.is-disabled {
+        .Select-arrow-zone {
+          cursor: default;
+          pointer-events: none;
+        }
+
+        > .Select-control {
+          background-color: $select-input-bg-disabled;
+          &:hover {
+            box-shadow: none;
+          }
+        }
+      }
+
+      &.is-searchable {
+        &.is-open > .Select-control {
+          cursor: text;
+        }
+
+        &.is-focused:not(.is-open) > .Select-control {
+          cursor: text;
+        }
+      }
+
+      &.is-open > .Select-control {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        background: $select-input-bg;
+        border-color: color($select-input-border-color shade(10%)) $select-input-border-color color($select-input-border-color tint(5%));
+
+        // flip the arrow so its pointing up when the menu is open
+        .Select-arrow {
+          top: -2px;
+          border-color: transparent transparent $select-arrow-color;
+          border-width: 0 $select-arrow-width $select-arrow-width;
+        }
+      }
+
+      &.is-focused > .Select-control {
+        background: $select-input-bg-focus;
+      }
+
+      &.is-focused:not(.is-open) > .Select-control {
+        border-color: $select-input-border-focus color($select-input-border-focus tint(5%)) color($select-input-border-focus tint(5%));
+        box-shadow: $select-input-box-shadow-focus;
+      }
+
+
+      &.has-value.is-clearable.Select--single > .Select-control .Select-value {
+        padding-right: ($select-clear-width + $select-arrow-width * 5);
+      }
+
+      &.has-value.Select--single > .Select-control .Select-value,
+      &.has-value.is-pseudo-focused.Select--single > .Select-control .Select-value {
+        .Select-value-label {
+          color: $select-text-color;
+        }
+        a.Select-value-label {
+          cursor: pointer;
+          text-decoration: none;
+
+          &:hover,
+          &:focus {
+            color: $select-link-hover-color;
+            outline: none;
+            text-decoration: underline;
+          }
+
+          &:focus {
+            background: $select-input-bg-focus;
+          }
+        }
+      }
+
+      // fake-hide the input when the control is pseudo-focused
+      &.has-value.is-pseudo-focused .Select-input {
+        opacity: 0;
+      }
+
+      &.is-open .Select-arrow,
+      .Select-arrow-zone:hover > .Select-arrow {
+        border-top-color: $select-arrow-color-hover;
+      }
+      &.Select--rtl {
+        direction: rtl;
+        text-align: right;
+      }
+    }
+
+    // base
+
+    .Select-control {
+      background-color: $select-input-bg;
+      border-color: color($select-input-border-color tint(5%)) $select-input-border-color color($select-input-border-color shade(10%));
+      border-radius: $select-input-border-radius;
+      border: $select-input-border-width solid $select-input-border-color;
+      color: $select-text-color;
+      cursor: default;
+      display: table;
+      border-spacing: 0;
+      border-collapse: separate;
+      height: $select-input-height;
+      outline: none;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+
+      &:hover {
+        box-shadow: $select-input-hover-box-shadow;
+      }
+
+      .Select-input:focus {
+        outline: none;
+        background: $select-input-bg-focus;
+      }
+    }
+
+    // placeholder
+    .Select-placeholder,
+    .Select--single > .Select-control .Select-value {
+      bottom: 0;
+      color: $select-input-placeholder;
+      left: 0;
+      line-height: $select-input-internal-height;
+      padding-left: $select-padding-horizontal;
+      padding-right: $select-padding-horizontal;
+      position: absolute;
+      right: 0;
+      top: 0;
+
+      // crop text
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+
+    // the <input> element users type in
+
+    .Select-input {
+      // inherits `display: inline-block` from "react-input-autosize"
+      height: $select-input-internal-height;
+      padding-left: $select-padding-horizontal;
+      padding-right: $select-padding-horizontal;
+      vertical-align: middle;
+
+      > input {
+        width: 100%;
+        background: none transparent;
+        border: 0 none;
+        box-shadow: none;
+        cursor: default;
+        display: inline-block;
+        font-family: inherit;
+        font-size: inherit;
+        margin: 0;
+        outline: none;
+        line-height: 17px;  /* For IE 8 compatibility */
+        padding: calc(($select-input-internal-height - 14) / 2 - 2) 0 calc(($select-input-internal-height - 14) / 2 + 2);  /* For IE 8 compatibility */
+        -webkit-appearance: none;
+
+        .is-focused & {
+          cursor: text;
+        }
+      }
+
+    }
+
+    // fake input
+    .Select-control:not(.is-searchable) > .Select-input {
+      outline: none;
+    }
+
+    // loading indicator
+    .Select-loading-zone {
+      cursor: pointer;
+      display: table-cell;
+      position: relative;
+      text-align: center;
+      vertical-align: middle;
+      width: $select-loading-size;
+    }
+    .Select-loading {
+      width: $select-loading-size;
+      height: $select-loading-size;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: calc($select-loading-size / 8) solid $select-loading-color-bg;
+      border-right-color: $select-loading-color;
+      display: inline-block;
+      position: relative;
+      vertical-align: middle;
+    }
+
+
+    // the little cross that clears the field
+
+    .Select-clear-zone {
+      color: $select-clear-color;
+      cursor: pointer;
+      display: table-cell;
+      position: relative;
+      text-align: center;
+      vertical-align: middle;
+      width: $select-clear-width;
+
+      &:hover {
+        color: $select-clear-hover-color;
+      }
+    }
+    .Select-clear {
+      display: inline-block;
+      font-size: $select-clear-size;
+      line-height: 1;
+    }
+    .Select--multi .Select-clear-zone {
+      width: $select-clear-width;
+    }
+
+    .Select--multi .Select-multi-value-wrapper {
+      display: inline-block;
+    }
+    .Select .Select-aria-only {
+      position: absolute;
+      display: inline-block;
+      height: 1px;
+      width: 1px;
+      margin: -1px;
+      clip: rect(0,0,0,0);
+      overflow: hidden;
+      float: left;
+    }
+
+
+    // arrow indicator
+
+    .Select-arrow-zone {
+      cursor: pointer;
+      display: table-cell;
+      position: relative;
+      text-align: center;
+      vertical-align: middle;
+      width: calc($select-arrow-width * 5);
+      padding-right: $select-arrow-width;
+
+      .Select--rtl & {
+        padding-right: 0;
+        padding-left: $select-arrow-width;
+      }
+    }
+
+    .Select-arrow {
+      border-color: $select-arrow-color transparent transparent;
+      border-style: solid;
+      border-width: $select-arrow-width $select-arrow-width calc($select-arrow-width / 2);
+      display: inline-block;
+      height: 0;
+      width: 0;
+      position: relative;
+    }
+    // wrapper around the menu
+
+    .Select-menu-outer {
+      // Unfortunately, having both border-radius and allows scrolling using overflow defined on the same
+      // element forces the browser to repaint on scroll.  However, if these definitions are split into an
+      // outer and an inner element, the browser is able to optimize the scrolling behavior and does not
+      // have to repaint on scroll.
+      border-bottom-left-radius: $select-input-border-radius;
+      border-bottom-right-radius: $select-input-border-radius;
+      background-color: $select-input-bg;
+      border: 1px solid $select-input-border-color;
+      box-shadow: $select-menu-box-shadow;
+      box-sizing: border-box;
+      margin-top: -1px;
+      max-height: $select-menu-max-height;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      width: 100%;
+      z-index: $select-menu-zindex;
+      -webkit-overflow-scrolling: touch;
+    }
+
+
+    // wrapper
+
+    .Select-menu {
+      max-height: calc($select-menu-max-height - 2px);
+      overflow-y: auto;
+    }
+
+
+    // options
+
+    .Select-option {
+      box-sizing: border-box;
+      background-color: $select-option-bg;
+      color: $select-option-color;
+      cursor: pointer;
+      display: block;
+      padding: $select-padding-vertical $select-padding-horizontal;
+
+      &:last-child {
+        border-bottom-left-radius: $select-input-border-radius;
+        border-bottom-right-radius: $select-input-border-radius;
+      }
+
+      &.is-selected {
+        background-color: $select-option-selected-bg;
+        color: $select-option-selected-color;
+      }
+
+      &.is-focused {
+        background-color: $select-option-focused-bg;
+        color: $select-option-focused-color;
+      }
+
+      &.is-disabled {
+        color: $select-option-disabled-color;
+        cursor: default;
+      }
+
+    }
+
+
+    // no results
+
+    .Select-noresults {
+      box-sizing: border-box;
+      color: $select-noresults-color;
+      cursor: default;
+      display: block;
+      padding: $select-padding-vertical $select-padding-horizontal;
+    }
+
+
+    // Multi
+
+
+    .Select--multi {
+
+      // add margin to the input element
+      .Select-input {
+        vertical-align: middle;
+        // border: 1px solid transparent;
+        margin-left: $select-padding-horizontal;
+        padding: 0;
+      }
+      &.Select--rtl .Select-input {
+        margin-left: 0;
+        margin-right: $select-padding-horizontal;
+      }
+
+      // reduce margin once there is value
+      &.has-value .Select-input {
+        margin-left: $select-item-gutter;
+      }
+
+      // Items
+      .Select-value {
+        background-color: $select-item-bg;
+        border-radius: $select-item-border-radius;
+        border: 1px solid $select-item-border-color;
+        color: $select-item-color;
+        display: inline-block;
+        font-size: $select-item-font-size;
+        margin-left: $select-item-gutter;
+        margin-top: $select-item-gutter;
+        vertical-align: top;
+      }
+
+      // common
+      .Select-value-icon,
+      .Select-value-label {
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      // label
+      .Select-value-label {
+        border-bottom-right-radius: $select-item-border-radius;
+        border-top-right-radius: $select-item-border-radius;
+        cursor: default;
+        padding: $select-item-padding-vertical $select-item-padding-horizontal;
+      }
+      a.Select-value-label {
+        color: $select-item-color;
+        cursor: pointer;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      // icon
+      .Select-value-icon {
+        cursor: pointer;
+        border-bottom-left-radius: $select-item-border-radius;
+        border-top-left-radius: $select-item-border-radius;
+        border-right: 1px solid $select-item-border-color;
+
+        // move the baseline up by 1px
+        padding: calc($select-item-padding-vertical - 1) $select-item-padding-horizontal calc($select-item-padding-vertical + 1);
+
+        &:hover,
+        &:focus {
+          background-color: $select-item-hover-bg;
+          color: $select-item-hover-color;
+        }
+        &:active {
+          background-color: $select-item-border-color;
+        }
+      }
+
+      &.Select--rtl {
+        .Select-value {
+          margin-left: 0;
+          margin-right: $select-item-gutter;
+        }
+        .Select-value-icon {
+          border-right: none;
+          border-left: 1px solid $select-item-border-color;
+        }
+      }
+    }
+
+    .Select--multi.is-disabled {
+      .Select-value {
+        background-color: $select-item-disabled-bg;
+        border: 1px solid $select-item-disabled-border-color;
+        color: $select-item-disabled-color;
+      }
+      // icon
+      .Select-value-icon {
+        cursor: not-allowed;
+        border-right: 1px solid $select-item-disabled-border-color;
+
+        &:hover,
+        &:focus,
+        &:active {
+          background-color: $select-item-disabled-bg;
+        }
+      }
+    }
+
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** React Select styles
+*/
+
+.container {
+  font-size: 14px;
+  position: relative;
+
+  :global {
+    .Select {
+      max-width: 100%;
+      width: 100%;
+
+      .Select-control {
+        transition: 0.3s border-color ease, 0.3s box-shadow ease;
+        box-shadow: 0 0 0 3px rgba(22, 150, 136, 0);
+        max-width: 100%;
+        flex: 1;
+        overflow: auto;
+      }
+
+      &.with-place-icon, &.with-geo-icon {
+        .Select-control {
+          padding-left: 22px;
+
+          &::before {
+            content: ' ';
+            text-decoration: none;
+            line-height: 1;
+            height: 18px;
+            display: block;
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            color: evtcolor(purple);
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+          }
+        }
+
+        .Select-placeholder {
+          left: 22px;
+        }
+
+        .Select-value {
+          padding-left: 33px;
+          padding-right: 32px;
+        }
+      }
+
+      &.with-place-icon .Select-control::before {
+        background-image: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjYiIGhlaWdodD0iMzYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTAgMGgyNnYzNkgwVjB6bTggMjh2OGgxMHYtOEg4ek0yIDE4djZoNnYtNkgyem04IDB2Nmg2di02aC02em04IDB2Nmg2di02aC02ek0yIDEwdjZoNnYtNkgyem04IDB2Nmg2di02aC02em04IDB2Nmg2di02aC02ek0yIDJ2Nmg2VjJIMnptOCAwdjZoNlYyaC02em04IDB2Nmg2VjJoLTZ6IiBmaWxsPSIjQkU2RkUxIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48L3N2Zz4=);
+        width: 13px;
+        height: 18px;
+        margin-top: -9px;
+      }
+
+      &.with-geo-icon .Select-control::before {
+        background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIyMCI+PHBhdGggZmlsbD0iI0JFNkZFMSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNyAwQzMuMTMgMCAwIDMuMTMgMCA3YzAgNS4yNSA3IDEzIDcgMTNzNy03Ljc1IDctMTNjMC0zLjg3LTMuMTMtNy03LTd6bTAgOS41YTIuNSAyLjUgMCAwIDEgMC01IDIuNSAyLjUgMCAwIDEgMCA1eiIvPjwvc3ZnPg==);
+        width: 14px;
+        height: 20px;
+        margin-top: -10px;
+      }
+
+      &.is-open {
+        z-index: 10;
+      }
+
+      &.is-focused:not(.is-open) {
+        .Select-control {
+          border-color: evtcolor(gray, dark);
+
+          box-shadow: 0 0 0 3px rgba(22, 150, 136, 0.24);
+        }
+      }
+
+      &.is-disabled {
+        .Select-control {
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .Select-placeholder,
+    .Select--single > .Select-control .Select-value {
+      line-height: $select-input-height;
+    }
+
+    .Select-input > input {
+      padding: 0;
+
+      height: $select-input-height;
+    }
+
+    .Select-option {
+      line-height: 21px;
+    }
+
+    .Select-arrow-zone {
+      display: table-cell;
+
+      position: relative;
+
+      padding-right: 8px;
+      padding-left: 6px;
+
+      width: 12px;
+
+      vertical-align: middle;
+      text-align: right;
+    }
+
+    .Select-arrow {
+      margin-bottom: 1px;
+
+      border-width: 6px 5px 0;
+      border-color: evtcolor(gray, dark) transparent transparent;
+    }
+
+    .is-open .Select-control .Select-arrow {
+      border-color: transparent transparent evtcolor(gray, dark) ;
+    }
+
+    .Select-clear-zone {
+      width: 28px;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .Select-clear-zone + .Select-arrow-zone {
+      display: none;
+    }
+
+    .Select-create-option-placeholder {
+      color: evtcolor(green);
+      font-weight: normal;
+
+      &.is-selected, &.is-focused {
+        color: evtcolor(green);
+      }
+    }
+
+    .green-option {
+      color: evtcolor(green) !important;
+    }
+  }
+}
+
+.highlight {
+  font-weight: bold;
+}
+
+.static-menu-position {
+  :global {
+    .Select-menu-outer {
+      position: static;
+    }
+  }
+}
+
+.container--invalid {
+  :global {
+    .Select-control {
+      border-color: evtcolor(red) !important;
+
+      box-shadow: 0 0 0 3px rgba(evtcolor(red), 0.24) !important;
+    }
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Tag
+*/
+
+.tag {
+  margin: 2px 0 2px 2px;
+
+  vertical-align: top;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Option with checkbox
+*/
+
+.option--with-checkbox {
+  position: relative;
+
+  padding-left: 25px;
+}
+
+.option--selected {
+  composes: option--with-checkbox;
+}
+
+.option-checkbox {
+  display: inline-block;
+
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  margin-top: -9px;
+
+  width: 18px;
+  height: 18px;
+
+  border: solid 1px evtcolor(gray);
+  border-radius: 2px;
+
+  background-color: #fff;
+
+  &::before {
+    position: absolute;
+    top: 3px;
+    left: 2px;
+    z-index: 1;
+
+    color: evtcolor(green);
+
+    font-size: 11px;
+    opacity: 0;
+
+    transition-timing-function: ease;
+    transition-duration: 0.2s;
+    transition-property: opacity, transform;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.option-checkbox--selected {
+  composes: option-checkbox;
+
+  &::before {
+    opacity: 1;
+
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Clear icon
+*/
+
+.clear-icon {
+  display: table-row;
+
+  color: evtcolor(gray);
+
+  font-size: 0;
+
+  &::before {
+    display: table-cell;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Search icon
+*/
+
+.search-icon {
+  font-size: 17px;
+
+  color: evtcolor(gray);
+  display: table-row;
+  vertical-align: middle;
+
+  &::before {
+    display: table-cell;
+  }
+}
+
+.search-icon--hide {
+  font-size: 0;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Custom button option
+*/
+
+.is-button {
+  color: evtcolor(green);
+
+  span {
+    color: evtcolor(green);
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Option with controls
+*/
+
+.option-inner {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+}
+
+.option-inner_value {
+  flex-grow: 1;
+}
+
+.option-inner_controls {
+  margin-left: 4px;
+}
+
+.option-inner_controls_button {
+  cursor: pointer;
+  color: evtcolor(green);
+  font-size: 14px;
+  padding: 0 4px;
+  height: 100%;
+  position: relative;
+
+  &::before {
+    content: ' ';
+    display: inline-block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4px;
+    bottom: -4px;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Tag value with controls
+*/
+
+.tag-value {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Add button
+*/
+
+.add-button {
+  position: relative;
+  padding-left: 21px;
+}
+
+.add-button_icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -7px;
+  width: 14px;
+  height: 14px;
+
+  &::before,
+  &::after {
+    content: ' ';
+    display: inline-block;
+    position: absolute;
+    background: evtcolor(green);
+  }
+
+  &::before {
+    height: 2px;
+    width: 100%;
+    top: 50%;
+    margin-top: -1px;
+    left: 0;
+  }
+
+  &::after {
+    width: 2px;
+    height: 100%;
+    top: 0;
+    left: 50%;
+    margin-left: -1px;
+  }
+}
+

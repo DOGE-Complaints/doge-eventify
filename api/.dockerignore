@@ -1,0 +1,14 @@
+tests
+.git*
+.rsyncignore
+.env.dev
+.env.uat
+.env.prod
+.env.devtesting
+.env.uattesting
+Dockerfile
+.dockerignore
+ci
+phpcs.xml
+readme.md
+composer-dev.json

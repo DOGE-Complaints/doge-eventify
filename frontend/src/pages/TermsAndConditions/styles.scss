@@ -1,0 +1,62 @@
+.container {
+  color: evtcolor(gray, dark);
+  font-size: 16px;
+  line-height: 1.56;
+
+  h1 {
+    font-size: 36px;
+    font-weight: normal;
+    line-height: 1.363636364;
+    margin-bottom: 36px;
+
+    @media (--sm) {
+      font-size: 44px;
+      margin-bottom: 40px;
+    }
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.15;
+    margin-top: 36px;
+
+    @media (--sm){
+      margin-top: 40px;
+    }
+  }
+
+  ul {
+    margin-left: 16px;
+
+    padding: 0;
+
+    list-style-type: none;
+    text-align: left;
+
+    &:not(:first-child) {
+      margin-top: 12px;
+    }
+
+    > li {
+      position: relative;
+
+      margin-bottom: 4px;
+
+      padding-left: 24px;
+
+      &::before {
+        display: block;
+
+        content: '•';
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        color: inherit;
+
+        line-height: inherit;
+      }
+    }
+  }
+}

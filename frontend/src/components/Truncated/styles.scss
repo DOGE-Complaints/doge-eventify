@@ -1,0 +1,80 @@
+.wrapper {
+  padding-right: 28px;
+  position: relative;
+  display: block;
+  line-height: 1.357142857;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+
+  &:hover {
+    .copy-btn {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+.wrapper--truncated {
+  padding-right: 0;
+
+  .copy-btn {
+    display: none;
+  }
+}
+
+.link {
+  display: inline-block;
+
+  color: evtcolor(green);
+  text-decoration: none;
+  line-height: 1;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.link--truncated {
+  color: evtcolor(gray, dark);
+
+  text-decoration: none;
+
+  cursor: default;
+
+  &:hover {
+    color: evtcolor(gray, dark);
+    text-decoration: none;
+  }
+}
+
+.copy-btn {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(0, -50%);
+  color: evtcolor(green);
+
+  padding: 0 7px;
+
+  transition: 0.3s opacity ease, 0.3s visibility ease, 0.3s color ease;
+  margin-top: -2px;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.copy-btn__tooltip {
+  padding-right: 8px;
+  padding-left: 8px;
+
+  width: 100%;
+
+  @media (--sm) {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}

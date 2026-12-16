@@ -1,0 +1,113 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Settings
+*/
+
+$padding-x: 4px;
+$padding-y: 8px;
+$layer-width: 20px;
+$layer-height: 2px;
+$layer-spacing: 5px;
+$layer-color: evtcolor(green);
+$layer-border-radius: 2px;
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Hamburger
+*/
+.hamburger {
+  display: inline-block;
+
+  overflow: visible;
+
+  margin: 0;
+
+  padding: $padding-y $padding-x;
+
+  border: 0;
+
+  background-color: transparent;
+  color: inherit;
+
+  text-transform: none;
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.hamburger--active {
+  .hamburger-inner {
+    transition-delay: 0.1s;
+    transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    transform: rotate(225deg);
+
+    &::before {
+      top: 0;
+
+      opacity: 0;
+
+      transition: top 0.2s ease-out, opacity 0.2s 0.1s ease-out;
+    }
+
+    &::after {
+      bottom: 0;
+
+      transition: bottom 0.2s ease-out, transform 0.2s 0.1s cubic-bezier(0.215, 0.61, 0.355, 1);
+      transform: rotate(-90deg);
+    }
+  }
+}
+
+.hamburger-box {
+  display: inline-block;
+
+  position: relative;
+
+  width: $layer-width;
+  height: calc($layer-height * 3 + $layer-spacing * 2);
+}
+
+.hamburger-inner {
+  display: block;
+
+  top: 50%;
+
+  margin-top: calc($layer-height / -2);
+
+  transition-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  transition-duration: 0.2s;
+
+  &,
+  &::before,
+  &::after {
+    position: absolute;
+
+    width: $layer-width;
+    height: $layer-height;
+
+    border-radius: $layer-border-radius;
+
+    background-color: $layer-color;
+
+    transition-timing-function: ease;
+    transition-duration: 0.2s;
+    transition-property: transform;
+  }
+
+  &::before,
+  &::after {
+    display: block;
+
+    content: '';
+  }
+
+  &::before {
+    top: calc(($layer-spacing + $layer-height) * -1);
+
+    transition: top 0.2s 0.1s ease-in, opacity 0.2s ease-in;
+  }
+
+  &::after {
+    bottom: calc(($layer-spacing + $layer-height) * -1);
+
+    transition: bottom 0.2s 0.1s ease-in, transform 0.2s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  }
+}

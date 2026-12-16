@@ -1,0 +1,73 @@
+.column {
+  position: relative;
+
+  flex-grow: 1;
+
+  border-left: 1px solid evtcolor(gray, light);
+
+  white-space: nowrap;
+
+  transition: 0.3s width ease;
+}
+
+.period-column {
+  flex-shrink: 0;
+
+  min-width: 146px;
+}
+
+.period-presets {
+  display: flex;
+
+  align-items: center;
+  justify-content: flex-start;
+
+  margin-right: -16px;
+  margin-bottom: 16px;
+  margin-left: -16px;
+
+  padding: 0 8px 16px;
+
+  border-bottom: 1px solid evtcolor(gray, light);
+}
+
+.period-presets_col {
+  display: flex;
+
+  flex: 1;
+  flex-flow: column wrap;
+  align-items: stretch;
+}
+
+.period-preset_btn {
+  margin: 0 0 8px;
+
+  padding: 0 8px;
+
+  color: evtcolor(green);
+
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.357142857;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.period-checkboxes {
+  display: flex;
+
+  flex-flow: row wrap;
+
+  margin-top: 12px;
+}
+
+.period-checkbox {
+  padding-right: 8px;
+}

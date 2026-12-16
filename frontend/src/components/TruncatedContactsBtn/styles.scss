@@ -1,0 +1,14 @@
+.show-btn {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0 0 0 4px;
+  flex: 0 0 auto;
+  line-height: 1.357142857;
+
+  color: evtcolor(green);
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}

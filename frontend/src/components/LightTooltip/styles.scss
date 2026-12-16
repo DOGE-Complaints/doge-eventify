@@ -1,0 +1,151 @@
+$arrow-width: 12px;
+$arrow-height: 12px;
+
+.tooltip {
+  position: absolute;
+  max-width: 340px;
+}
+
+.tooltip--desktop-only {
+  display: none;
+
+  @media (--md){
+    display: block;
+  }
+}
+
+.tooltip--top {
+  padding-bottom: 22px;
+
+  &.tooltip--small-padding {
+    padding-bottom: 16px;
+  }
+}
+
+.tooltip--bottom {
+  padding-top: 22px;
+
+  &.tooltip--small-padding {
+    padding-top: 16px;
+  }
+}
+
+.tooltip--right {
+  margin-top: -1px;
+
+  padding-left: 22px;
+
+  &.tooltip--small-padding {
+    padding-left: 16px;
+  }
+}
+
+.tooltip--left {
+  margin-top: -1px;
+
+  padding-right: 22px;
+
+  &.tooltip--small-padding {
+    padding-right: 16px;
+  }
+}
+
+.tooltip--small-padding {
+  .tooltip__content {
+    padding: 8px;
+  }
+}
+
+.tooltip__inner {
+  position: relative;
+
+  border: 1px solid evtcolor(gray, light);
+
+  background: #fff;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.16);
+}
+
+.tooltip__content {
+  position: relative;
+  z-index: 2;
+
+  padding: 16px 16px 24px;
+
+  background: #fff;
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+
+  @media (--md){
+    padding: 16px 24px 24px;
+  }
+
+  br {
+    line-height: 2.485714286;
+  }
+}
+
+.tooltip__arrow {
+  position: absolute;
+  z-index: 1;
+
+  width: $arrow-width;
+  height: $arrow-width;
+
+  border-bottom: 1px solid evtcolor(gray, light);
+  border-left: 1px solid evtcolor(gray, light);
+
+  background: #fff;
+
+  transform: rotate(45deg);
+
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.16);
+  }
+}
+
+.tooltip__arrow--top {
+  top: calc(-$arrow-height / 2);
+
+  transform: rotate(135deg);
+}
+
+.tooltip__arrow--right {
+  right: calc(-$arrow-width / 2);
+
+  transform: rotate(-135deg);
+}
+
+.tooltip__arrow--bottom {
+  bottom: calc(-$arrow-height / 2);
+
+  transform: rotate(-45deg);
+}
+
+.tooltip__arrow--left {
+  left: calc(-$arrow-width / 2);
+
+  transform: rotate(45deg);
+}
+
+:global {
+  .fade {
+    opacity: 0;
+
+    transition: opacity 300ms linear;
+  }
+
+  .in {
+    opacity: 1;
+  }
+}

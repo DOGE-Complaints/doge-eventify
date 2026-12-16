@@ -1,0 +1,195 @@
+// Dialog
+.dialog {
+  display: block;
+
+  position: relative;
+  z-index: 20;
+
+  overflow-y: visible;
+  overflow-x: hidden;
+
+  margin: auto;
+
+  max-width: 100%;
+  width: 100%;
+
+  border: 1px solid evtcolor(gray);
+  border-radius: 3px;
+
+  background: #fff;
+  color: evtcolor(gray, dark);
+
+  text-align: left;
+  cursor: auto;
+
+  @media (--sm) {
+    max-width: 384px;
+  }
+}
+
+.dialog--tiny {
+  @media (--sm) {
+    max-width: 350px;
+  }
+}
+
+.dialog--small {
+  @media (--sm) {
+    max-width: 423px;
+  }
+}
+
+.dialog--medium {
+  @media (--sm) {
+    max-width: 600px;
+  }
+}
+
+.dialog--xmedium {
+  @media (--sm) {
+    max-width: 652px;
+  }
+}
+
+.dialog--large {
+  @media (--sm) {
+    max-width: 756px;
+  }
+}
+
+.dialog--mlarge {
+  @media (--sm) {
+    max-width: 862px;
+  }
+}
+
+.dialog--xlarge {
+  @media (--sm) {
+    max-width: 968px;
+  }
+}
+
+.dialog--wide {
+  max-width: 100%;
+
+  @media (--sm) {
+    max-width: 100%;
+  }
+}
+
+.dialog--in-overlay {
+  box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.24);
+}
+
+.dialog--with-scrollbar {
+  overflow: auto;
+
+  max-height: 100%;
+  max-height: 100vh;
+}
+
+.dialog--without-inner-scrollbar {
+  overflow: visible;
+}
+
+// Header
+.header {
+  position: relative;
+
+  color: evtcolor(gray, dark);
+
+  line-height: 1.375;
+}
+
+.header--default {
+  padding: 13px 32px 13px 16px;
+
+  border-bottom: 1px solid evtcolor(gray);
+
+  background: #edefed;
+
+  font-size: 16px;
+}
+
+.header--light {
+  padding: 24px 24px 8px;
+
+  font-size: 24px;
+  opacity: 0.9;
+
+  .close-icon-container {
+    top: 55%;
+    right: 24px;
+
+    font-size: 22px;
+  }
+}
+
+.header--centred {
+  text-align: center;
+}
+
+.close-icon-container {
+  display: block;
+
+  position: absolute;
+  top: 50%;
+  right: 12px;
+
+  margin-top: -10px;
+
+  padding: 4px;
+
+  width: auto;
+
+  color: evtcolor(gray);
+
+  font-size: 13px;
+}
+
+.close-icon {
+  display: block;
+
+  padding: 0;
+
+  white-space: nowrap;
+  line-height: 1;
+  cursor: pointer;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(gray, dark);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Content
+.content {
+  padding: 16px 24px 16px;
+
+  font-size: 14px;
+
+  > p {
+    line-height: 1.42;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.content--small-paddings {
+  padding: 16px;
+}
+
+.content--without-paddings {
+  padding: 0;
+}
+
+.content-footer {
+  padding: 16px 0 0;
+}

@@ -1,0 +1,64 @@
+.input-container {
+  position: relative;
+
+  width: 100%;
+
+  > input {
+    padding-right: 30px;
+  }
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+
+  margin-top: -9px;
+
+  color: evtcolor(gray);
+
+  font-size: 18px;
+}
+
+.datepicker-overlay {
+  padding: 5px 5px 0;
+
+  width: 285px;
+
+  background: #fff;
+}
+
+.datepicker-range-overlay {
+  padding: 6px;
+
+  width: 570px;
+
+  background: #fff;
+
+  :global(.DayPicker-Month) {
+    &:last-child {
+      margin-left: 10px;
+    }
+  }
+
+  :global(.DayPicker-NavBar) {
+    padding: 0 5%;
+  }
+}
+
+.datepicker-overlay-footer {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 16px;
+}
+.datepicker-overlay-footer-button {
+  color: evtcolor(green);
+  font-weight: normal;
+  font-size: 1em;
+  line-height: 1.357142857;
+  display: inline-block;
+}

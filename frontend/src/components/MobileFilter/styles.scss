@@ -1,0 +1,365 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Common
+*/
+
+$hrColor: #DBDBDB;
+$section-x-padding: 16px;
+
+.container {
+  font-size: 16px;
+  line-height: 1.3125;
+  color: evtcolor(gray, dark);
+  position: relative;
+  margin: auto;
+}
+
+.screen {
+  padding-top: 48px;
+  padding-bottom: 80px;
+}
+
+.section {
+  border-bottom: 1px solid $hrColor;
+  padding: 16px $section-x-padding;
+
+  &:last-child {
+    border: 0;
+  }
+}
+
+.section--with-border,
+.section--with-border:last-child {
+  border-bottom: 1px solid $hrColor;
+}
+
+.section__title {
+  margin: 0 0 8px;
+  font-weight: normal;
+}
+
+.link {
+  color: evtcolor(green);
+  font-size: 16px;
+  line-height: 1.375;
+  padding: 0;
+  margin-top: 4px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:active {
+    color: evtcolor(purple);
+  }
+}
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Header
+*/
+
+.header {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  background: #fff;
+  border-bottom: 1px solid $hrColor;
+  padding: 5px 8px;
+  text-align: center;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  z-index: 1200;
+}
+
+.header__title {
+  color: evtcolor(gray, dark);
+  font-size: 16px;
+  line-height: 1.3125;
+  flex: 0.4;
+  margin: 0 auto;
+  font-weight: normal;
+}
+
+.header__reset-btn,
+.header__close-btn {
+  flex: 0.3;
+  padding: 8px;
+}
+
+.header__reset-btn {
+  text-align: left;
+}
+
+.header__close-btn {
+  color: evtcolor(green);
+  text-align: right;
+  font-size: 0;
+
+  &:active {
+    color: evtcolor(purple);
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** MainScreen - When - Dates button
+*/
+
+.dates-button {
+  line-height: 1.375;
+  font-size: 16px;
+  background: #fff;
+  border: 1px solid evtcolor(green);
+  border-radius: 2px;
+  padding: 12px 8px;
+  color: evtcolor(gray, dark);
+  transition-property: color, border-color;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+  display: block;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+
+  &:active {
+    border-color: evtcolor(green);
+  }
+}
+
+.dates-button--empty {
+  border-color: $hrColor;
+  color: rgba(evtcolor(gray, dark), 0.5);
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Checkbox button
+*/
+
+.checkbox-button {
+  color: evtcolor(green);
+  background-color: #fff;
+  border: 1px solid evtcolor(green);
+  border-radius: 56px;
+  font-size: 16px;
+  font-weight: normal;
+  text-align: center;
+  transition-property: color, background-color;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+  line-height: 1.375;
+  padding: 12px 16px;
+  display: inline-block;
+  white-space: nowrap;
+  width: 100%;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:active {
+    background-color: evtcolor(green);
+    color: #fff;
+  }
+}
+
+.checkbox-button--checked {
+  background-color: evtcolor(green);
+  color: #fff;
+}
+
+.checkbox-button--disabled {
+  opacity: 0.4;
+}
+
+.checkbox-button__input {
+  display: none;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Checkbox button list
+*/
+
+.checkbox-button-list {
+  margin-left: -$section-x-padding;
+  margin-right: -$section-x-padding;
+  margin-top: 16px;
+  position: relative;
+}
+
+.checkbox-button-list__item {
+  padding: 0 4px;
+
+  &:first-child {
+    padding-left: $section-x-padding;
+  }
+
+  &:last-child {
+    padding-right: $section-x-padding;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Checkbox
+*/
+
+.checkbox {
+  text-align: left;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: baseline;
+  font-size: 16px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:active {
+    .checkbox__icon {
+      color: evtcolor(green);
+    }
+  }
+}
+
+.checkbox--disabled {
+  opacity: 0.4;
+}
+
+.checkbox__icon {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  color: #fff;
+  transition: 0.3s color ease;
+  align-self: baseline;
+  font-size: 1.5em;
+  line-height: 1;
+  position: relative;
+}
+
+.checkbox__icon--checked {
+  color: evtcolor(green);
+
+  .checkbox__icon__daw {
+    transform: translate3d(0, 0, 0) rotate3d(0, 1, 0, 0deg);
+    opacity: 1;
+  }
+}
+
+.checkbox__icon__daw {
+  transform: translate3d(0, -3px, 0) rotate3d(0, 1, 0, 76deg);
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  transition-property: transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}
+
+.checkbox__label {
+  color: evtcolor(gray, dark);
+  font-weight: normal;
+  padding-left: 8px;
+  font-size: 1em;
+  line-height: 1.375;
+}
+
+.checkbox__input {
+  display: none;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Checkbox list
+*/
+
+.checkbox-list {
+  margin: 20px 0 0;
+  display: flex;
+  flex-flow: row wrap;
+}
+
+.checkbox-list__item {
+  flex: 1;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Datepicker screen
+*/
+
+.date-picker-types {
+  display: flex;
+  flex-flow: row nowrap;
+  margin: 10px auto 24px;
+  max-width: 360px;
+  position: relative;
+  z-index: 2;
+}
+
+.date-picker-types__item {
+  flex: 1;
+  width: 50%;
+  min-width: 50%;
+}
+
+.date-picker-wrap {
+  margin-left: -13px;
+  margin-right: -13px;
+  padding-bottom: 24px;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Footer
+*/
+
+.footer {
+  padding: 16px;
+  text-align: center;
+  border-top: 1px solid $hrColor;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  z-index: 1200;
+}
+
+.footer--after-content {
+  position: absolute;
+}
+
+.footer__btn {
+  font-weight: normal;
+  font-size: 16px;
+  line-height: 1;
+  padding: 16px;
+  min-width: 76%;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Events count loader
+*/
+
+.events-count-loader-dot {
+  opacity: 0;
+  animation: dot 1s infinite;
+
+  &:nth-child(1) {
+    animation-delay: 0.0s;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.25s;
+  }
+}
+
+@keyframes dot {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}

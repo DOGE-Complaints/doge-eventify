@@ -1,0 +1,26 @@
+.option-col {
+  position: relative;
+
+  flex: 1;
+
+  margin-bottom: 8px;
+
+  min-width: 33.33333%;
+  max-width: 0;
+
+  @media (--md) {
+    min-width: auto;
+    max-width: 100%;
+  }
+}
+
+.option {
+  display: inline-flex;
+
+  padding-right: 6px;
+  padding-left: 6px;
+
+  > span {
+    display: block;
+  }
+}

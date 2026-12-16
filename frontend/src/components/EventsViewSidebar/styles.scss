@@ -1,0 +1,47 @@
+.sidebar {
+  position: relative;
+}
+
+.sidebar-block {
+  margin-bottom: 8px;
+
+  border: 1px solid evtcolor(gray, light);
+  border-radius: 4px;
+}
+
+.map {
+  margin-bottom: 8px;
+
+  width: 260px;
+}
+
+// Place
+.place-select {
+  margin-bottom: 16px;
+}
+
+// Checkboxes
+.checkboxes {
+  padding: 16px;
+
+  border: 1px solid evtcolor(gray, light);
+  border-radius: 4px;
+
+  line-height: 1;
+}
+
+// Tags checkeboxes
+.tags-checkbox-group {
+  padding-top: 8px;
+}
+
+.tags-checkbox-group__title {
+  margin-bottom: 16px;
+
+  color: evtcolor(green);
+
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 1em;
+  font-family: Roboto, sans-serif;
+}

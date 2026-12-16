@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="18px" viewBox="0 0 18 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 39.1 (31720) - http://www.bohemiancoding.com/sketch -->
+    <title>Shape</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Add-events" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Add-event-—-WHEN" transform="translate(-1204.000000, -236.000000)" fill="#AAAAAA">
+            <g id="Specific-dates" transform="translate(69.000000, 52.000000)">
+                <g id="Spec-dts---3" transform="translate(894.000000, 0.000000)">
+                    <g id="Dates" transform="translate(0.000000, 148.000000)">
+                        <g id="Group-58" transform="translate(0.000000, 27.000000)">
+                            <path d="M247,16 L245,16 L245,18 L247,18 L247,16 Z M251,16 L249,16 L249,18 L251,18 L251,16 Z M255,16 L253,16 L253,18 L255,18 L255,16 Z M247,20 L245,20 L245,22 L247,22 L247,20 Z M251,20 L249,20 L249,22 L251,22 L251,20 Z M255,20 L253,20 L253,22 L255,22 L255,20 Z M257,9 L256,9 L254,9 L246,9 L244,9 L243,9 C241.89,9 241.01,9.9 241.01,11 L241,25 C241,26.1 241.89,27 243,27 L257,27 C258.1,27 259,26.1 259,25 L259,11 C259,9.9 258.1,9 257,9 Z M257,25 L243,25 L243,14 L257,14 L257,25 Z" id="Shape"></path>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

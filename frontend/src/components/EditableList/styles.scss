@@ -1,0 +1,137 @@
+.container {
+  position: relative;
+}
+
+.list {
+  padding-bottom: 8px;
+
+  ul {
+    margin: 0;
+
+    padding: 0;
+
+    list-style: none;
+  }
+
+  li {
+    overflow: visible;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Item
+*/
+
+.item {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: center;
+
+  padding-left: 18px;
+
+  transition: 0.3s padding ease;
+  transform: translate3d(0, 0, 0);
+}
+
+.item--editable {
+  padding-left: 0;
+}
+
+// Checkbox
+.item__checkbox {
+  visibility: visible;
+
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  font-size: 0;
+  opacity: 1;
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: transform, opacity, visibility;
+  transform: translate3d(0, -50%, 0);
+}
+
+.item__checkbox--hidden {
+  visibility: hidden;
+
+  opacity: 0;
+
+  transform: translate3d(-100%, -50%, 0);
+}
+
+// Value
+.item__value {
+  flex: 1;
+
+  padding-right: 8px;
+}
+
+// Controls
+.item__controls {
+  min-width: 76px;
+  width: auto;
+}
+
+.icon_control {
+  display: inline-block;
+
+  padding: 7px 0;
+
+  width: 50%;
+
+  color: evtcolor(green);
+
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  &:disabled {
+    opacity: 0.88;
+    cursor: not-allowed;
+
+    &:hover {
+      color: evtcolor(green);
+    }
+  }
+}
+
+.item__controls__edit {
+  composes: icon_control;
+}
+
+.item__controls__delete {
+  composes: icon_control;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** New item form
+*/
+
+.create-form {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.create-form__input {
+  flex: 1;
+
+  padding-right: 8px;
+}
+
+.create-form__btn {
+  min-width: 76px;
+}

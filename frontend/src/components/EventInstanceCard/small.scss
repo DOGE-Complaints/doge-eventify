@@ -1,0 +1,19 @@
+.container {
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.32);
+}
+
+.description {
+  padding: 12px 8px;
+}
+
+.format-and-datetime {
+  margin: 8px 0;
+}
+
+.datetime {
+  color: evtcolor(gray);
+
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.357142857;
+}

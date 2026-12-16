@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="19px" viewBox="0 0 24 19" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 43.2 (39069) - http://www.bohemiancoding.com/sketch -->
+    <title>Shape</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Pricing" transform="translate(-501.000000, -1305.000000)" fill-rule="nonzero" fill="#169688">
+            <path d="M510.196012,1324 C509.976725,1324 509.757081,1323.92064 509.585495,1323.76191 L501.279617,1314.66294 C500.92185,1314.33186 500.905119,1313.77876 501.242594,1313.4274 C501.580069,1313.07638 502.14324,1313.05995 502.50065,1313.39104 L510.188893,1321.91768 L523.491594,1305.24525 C523.845089,1304.91032 524.408971,1304.91941 524.750007,1305.26658 C525.091754,1305.61375 525.081786,1306.16719 524.728291,1306.50247 L510.814361,1323.75457 C510.642063,1323.91784 510.41886,1324 510.196012,1324 Z" id="Shape"></path>
+        </g>
+    </g>
+</svg>

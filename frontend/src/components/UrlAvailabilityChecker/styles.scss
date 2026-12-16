@@ -1,0 +1,80 @@
+.container {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.host {
+  padding-right: 4px;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+}
+
+.input {
+  padding-right: 8px;
+
+  //flex: 1;
+  width: 176px;
+}
+
+.input--valid {
+  input {
+    color: evtcolor(green);
+  }
+}
+
+.input--invalid {
+  input {
+    color: evtcolor(red);
+  }
+}
+
+.button {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.status {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: center;
+}
+
+.status__text {
+  padding-left: 8px;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+
+  a {
+    color: evtcolor(green);
+
+    text-decoration: none;
+
+    transition: 0.3s color ease;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}
+
+.spinner {
+  padding-left: 8px;
+}
+
+.description {
+  margin-top: 12px;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 14px;
+  line-height: 1.357142857;
+}

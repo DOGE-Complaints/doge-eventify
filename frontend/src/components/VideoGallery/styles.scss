@@ -1,0 +1,20 @@
+.container {
+  position: relative;
+
+  overflow: hidden;
+}
+
+.video {
+  padding-bottom: 8px;
+}
+
+.load-more-btn {
+  color: evtcolor(green);
+  font-size: 16px;
+  line-height: 1.375;
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}

@@ -1,0 +1,81 @@
+.social-button {
+  display: block;
+
+  position: relative;
+
+  padding: 4px 10px 4px 40px;
+
+  width: 100%;
+
+  border: 1px solid #d8d8d8;
+  border-radius: 2px;
+
+  background: #fff;
+  color: evtcolor(gray, dark);
+
+  text-align: left;
+  cursor: pointer;
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: color, background;
+
+  @media (--md) {
+    &:hover {
+      background: #ebebeb;
+    }
+  }
+}
+
+.social-button--simple-title {
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  .text {
+    line-height: 22px;
+  }
+}
+
+.social-button--centered {
+  display: flex;
+  justify-content: center;
+
+  padding: 8px 0px;
+
+  .text {
+    line-height: 24px;
+  }
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+
+  > img {
+    width: 100%;
+  }
+}
+
+.icon--normal {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+
+  transform: translate(0, -50%);
+}
+
+.icon--centered {
+  margin-right: 8px;
+}
+
+.text {
+  color: inherit;
+
+  font-size: 1em;
+  line-height: 1.285714286;
+
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+

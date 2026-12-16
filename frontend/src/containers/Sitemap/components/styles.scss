@@ -1,0 +1,174 @@
+.tags {
+  margin-top: 16px;
+}
+
+.tag-link {
+  color: evtcolor(green);
+  text-decoration: none;
+  font-size: 16px;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.tag-link--nested {
+  padding-bottom: 6px;
+  display: block;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.tags__node {
+  padding-top: 12px;
+
+  line-height: 1.125;
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.tags__node__inner {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: flex-start;
+}
+
+.tags__node__children {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: flex-start;
+
+  padding-top: 12px;
+  padding-left: 36px;
+}
+
+.tags__toggle {
+  position: relative;
+  display: inline-flex;
+
+  padding: 0;
+  margin: 0 8px 0 0;
+
+  width: 24px;
+  min-width: 24px;
+
+  cursor: pointer;
+  color: evtcolor(green);
+  font-size: 0;
+  line-height: 1;
+  transition: 0.3s color ease;
+
+  @media (--md) {
+    margin: 0 6px 0 0;
+
+    width: 18px;
+    min-width: 18px;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.tags__toggle--collapsed {
+  .tags__toggle__icon__vertical-line {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.tags__toggle__icon {
+  width: 100%;
+  height: 24px;
+  color: inherit;
+
+  @media (--md){
+    height: 18px;
+  }
+}
+
+.tags__toggle__icon__vertical-line {
+  opacity: 0;
+  transform: scale3d(1, 0, 1);
+  transition-duration: 0.3s;
+  transition-property: opacity, transform;
+  transition-timing-function: ease;
+  transform-origin: 50% 50%;
+}
+
+.tags__fake-arrow {
+  position: relative;
+
+  min-height: 24px;
+  width: 24px;
+  min-width: 24px;
+  margin-right: 8px;
+
+  cursor: pointer;
+
+  @media (--md) {
+    min-height: 18px;
+    width: 18px;
+    min-width: 18px;
+    margin-right: 6px;
+  }
+}
+
+// Events list
+
+.events {
+  margin-top: 32px;
+
+  font-size: 16px;
+}
+
+.event {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: flex-start;
+
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.event__image {
+  max-width: 170px;
+
+  margin-top: 8px;
+}
+
+.event__desc {
+  margin-left: 10px;
+}
+
+.event__desc__title {
+  font-size: 24px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+.event__desc__description {
+  margin-bottom: 8px;
+}

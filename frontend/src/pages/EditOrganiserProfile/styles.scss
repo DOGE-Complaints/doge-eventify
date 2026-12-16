@@ -1,0 +1,588 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Containers and headers
+*/
+
+.container {
+  margin: 24px auto;
+
+  padding: 0 8px;
+
+  max-width: 1160px;
+
+  @media (--sm) {
+    margin: 32px auto 64px;
+
+    padding: 0 16px;
+  }
+}
+
+.heading {
+  margin: 32px 16px 32px;
+
+  color: evtcolor(gray, dark);
+
+  text-align: center;
+  font-weight: normal;
+  font-size: 18px;
+
+  @media (--sm) {
+    margin: 48px 16px 48px;
+
+    font-size: 24px;
+  }
+
+  b {
+    color: evtcolor(purple);
+
+    font-weight: 600;
+  }
+}
+
+.pricing-cards {
+  margin: 0 0 48px;
+
+  @media (--sm) {
+    display: flex;
+
+    flex-flow: row wrap;
+    align-items: stretch;
+
+    margin: 0 -12px 48px;
+  }
+}
+
+.pricing-cards__item {
+  margin-bottom: 16px;
+
+  padding: 0;
+
+  width: 100%;
+
+  @media (--sm) {
+    display: flex;
+
+    flex-flow: row;
+    align-items: stretch;
+
+    margin-bottom: 24px;
+
+    padding: 0 12px;
+
+    width: 50%;
+  }
+
+  @media screen and (min-width: 1142px) {
+    padding: 0 12px;
+
+    width: 25%;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Card
+*/
+
+.card {
+  position: relative;
+
+  border: 2px solid evtcolor(gray, light);
+  border-radius: 4px;
+
+  color: evtcolor(gray, dark);
+
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.375;
+}
+
+.card--favorite {
+  border: 2px solid #ddb4ef;
+
+  .card__title {
+    border-bottom-color: #ddb4ef;
+
+    background: #f9f4fc;
+    color: evtcolor(purple);
+  }
+
+  .card__pricings__item__amount {
+    color: evtcolor(purple);
+  }
+}
+
+.card__ribbon {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 0 4px 0 0;
+
+  background: linear-gradient(to left bottom, evtcolor(purple) 50%, transparent 50%);
+  color: #f9f4fc;
+}
+
+.card__ribbon__star {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.card__title {
+  padding: 16px 8px;
+
+  border-bottom: 2px solid evtcolor(gray, light);
+
+  background: #edf7f6;
+  color: evtcolor(green);
+
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.card__body {
+  padding: 16px;
+
+  @media (--sm) {
+    padding: 16px 32px 32px;
+  }
+}
+
+.card__pricings {
+  display: flex;
+
+  flex-flow: column wrap;
+  justify-content: center;
+
+  margin-bottom: 16px;
+
+  @media (--sm) {
+    margin-bottom: 24px;
+
+    min-height: 82px;
+  }
+}
+
+.card__pricings__item {
+  display: flex;
+
+  flex-flow: row nowrap;
+  align-items: flex-end;
+  justify-content: center;
+
+  margin-top: 4px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.card__pricings__item--large {
+  .card__pricings__item__amount {
+    font-size: 48px;
+  }
+}
+
+.card__pricings__item__amount {
+  color: evtcolor(green);
+
+  vertical-align: top;
+  white-space: nowrap;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.card__pricings__item__amount__currency {
+  display: inline-block;
+
+  padding-top: 2px;
+  padding-right: 2px;
+
+  vertical-align: top;
+  font-size: 0.75em;
+}
+
+.card__pricings__item__amount__value {
+  display: inline-block;
+
+  vertical-align: top;
+  font-weight: 600;
+  font-size: 1em;
+}
+
+.card__pricings__item__per {
+  margin-left: 8px;
+
+  color: #000;
+}
+
+.card__pricings__item__per__special {
+  color: #878787;
+}
+
+.card__includes {
+  margin-bottom: 16px;
+
+  color: evtcolor(green);
+
+  font-size: 24px;
+
+  @media (--sm) {
+    margin-bottom: 24px;
+  }
+}
+
+.card__includes__plus {
+  display: block;
+
+  position: relative;
+
+  margin: 8px auto 0;
+
+  width: 26px;
+  height: 26px;
+
+  @media (--sm) {
+    margin: 16px auto 0;
+  }
+
+  &::before,
+  &::after {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+  }
+
+  &::before {
+    top: 12px;
+    left: 0;
+
+    width: 100%;
+    height: 0;
+
+    border-top: 3px solid;
+  }
+
+  &::after {
+    top: 0;
+    bottom: 0;
+    left: 12px;
+
+    width: 0;
+    height: 100%;
+
+    border-right: 3px solid;
+  }
+}
+
+.card__desc {
+  p {
+    margin-bottom: 16px;
+
+    font-size: 1em;
+
+    @media (--sm) {
+      margin-bottom: 32px;
+    }
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Table
+*/
+
+.features-title {
+  display: none;
+
+  margin-bottom: 24px;
+
+  color: #000;
+
+  text-align: center;
+  font-size: 24px;
+
+  @media (--sm) {
+    display: block;
+
+    margin-bottom: 32px;
+  }
+}
+
+.features-table {
+  display: none;
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  color: evtcolor(gray, dark);
+
+  font-size: 15px;
+  line-height: 1.375;
+
+  @media (--sm) {
+    display: table;
+  }
+
+  @media (--md) {
+    font-size: 16px;
+  }
+
+  b,
+  strong {
+    color: inherit;
+
+    font-weight: 600;
+    line-height: inherit;
+  }
+
+  p {
+    margin: 0;
+
+    color: inherit;
+
+    font-weight: normal;
+    font-size: 1em;
+    line-height: inherit;
+  }
+}
+
+.features-table__row {
+  display: table-row;
+}
+
+.features-table__row--header {
+  .features-table__col:not(:first-child) {
+    color: evtcolor(green);
+  }
+}
+
+.features-table__col {
+  display: table-cell;
+
+  padding: 14px 18px;
+
+  width: 20%;
+
+  border: 1px solid #dcdbdb;
+
+  vertical-align: middle;
+  text-align: center;
+
+  @media (--md) {
+    padding: 20px 24px;
+  }
+
+  &:first-child {
+    text-align: left;
+  }
+}
+
+.features-table__col--align-top {
+  vertical-align: top;
+}
+
+.features-table__list {
+  margin: 0;
+
+  padding: 0;
+
+  list-style-type: none;
+  text-align: left;
+
+  &:not(:first-child) {
+    margin-top: 12px;
+  }
+
+  > li {
+    position: relative;
+
+    margin-bottom: 4px;
+
+    padding-left: 24px;
+
+    color: inherit;
+
+    font-size: 1em;
+    line-height: inherit;
+
+    &::before {
+      display: block;
+
+      content: '•';
+      position: absolute;
+      top: 0;
+      left: 0;
+
+      color: inherit;
+
+      line-height: inherit;
+    }
+  }
+}
+
+.features-table__daw {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.features-table__dash {
+  display: inline-block;
+
+  width: 25px;
+  height: 0;
+
+  border-top: 2px solid evtcolor(gray);
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Add event button
+*/
+
+.add-event-section {
+  margin-bottom: 16px;
+  margin-top: -16px;
+
+  @media (--sm){
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+  }
+}
+
+.add-event-section__btn-col {
+  min-width: 190px;
+}
+
+.add-event-btn {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1.25;
+  width: 100%;
+  margin-bottom: 8px;
+
+  @media (--sm){
+    margin-bottom: 0;
+  }
+}
+
+.add-event-section__links {
+  display: flex;
+  margin: 0 8px;
+}
+
+.add-event-section__link {
+  display: inline-flex;
+  margin: 0 8px;
+
+  div {
+    display: flex;
+  }
+}
+
+.add-event-section__link__icon {
+  margin-right: 8px;
+}
+
+.add-event-section__caption {
+  color: evtcolor(gray, dark);
+  font-size: 14px;
+  line-height: 1.357142857;
+  flex: 1 100%;
+  margin-top: 16px;
+
+  a {
+    color: evtcolor(green);
+    text-decoration: none;
+    transition: 0.3s color ease;
+
+    &:hover {
+      text-decoration: underline;
+      color: evtcolor(purple);
+    }
+  }
+
+  p {
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.add-event-section__links,
+.add-event-section__caption {
+  a {
+    color: evtcolor(green);
+    text-decoration: none;
+    transition: 0.3s color ease;
+
+    &:hover {
+      text-decoration: underline;
+      color: evtcolor(purple);
+    }
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Additional elements
+*/
+
+.video-hosting-icon {
+  display: inline-block;
+  position: relative;
+
+  &:first-child {
+    margin-right: 6px;
+  }
+}
+
+.event-published-alert > div {
+  padding-bottom: 24px;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Etc
+*/
+
+.notify-link {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+
+  color: evtcolor(green);
+  text-decoration: none;
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+
+  > span:last-child {
+    padding-left: 8px;
+  }
+}
+
+.notify-link--disabled {
+  color: evtcolor(gray);
+  cursor: default;
+
+  &:hover {
+    color: evtcolor(gray);
+  }
+}
+
+.tags-alert {
+  margin-top: -8px;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+}

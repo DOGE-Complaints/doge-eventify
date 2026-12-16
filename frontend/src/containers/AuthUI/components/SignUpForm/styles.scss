@@ -1,0 +1,32 @@
+.change-email-link {
+  color: evtcolor(green);
+  cursor: pointer;
+  padding: 0;
+  margin: 0 0 0 7px;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.current-email {
+  color: #000;
+}
+
+.resend-code-btn {
+  padding-left: 13px;
+  padding-right: 13px;
+  margin-top: 8px;
+}
+
+.terms-paragraph {
+  a {
+    color: evtcolor(green);
+
+    text-decoration: none;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}

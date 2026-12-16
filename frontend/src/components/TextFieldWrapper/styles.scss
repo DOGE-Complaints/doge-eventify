@@ -1,0 +1,218 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Settings
+*/
+
+$padding: 9px 11px;
+$padding-size-xs: 9px 3px;
+$border: 1px solid evtcolor(gray, light);
+$border-radius: 2px;
+$font-size: 1em;
+$line-height: 1.3;
+
+.base-field-element-style {
+  margin: 0;
+
+  padding: $padding;
+
+  box-sizing: border-box;
+
+  border: 0;
+
+  background: transparent;
+
+  text-align: inherit;
+  font-weight: inherit;
+  font-size: $font-size;
+  font-family: inherit;
+  line-height: $line-height;
+
+  appearance: none;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Input/textarea element
+*/
+
+.field__element_container {
+  position: relative;
+
+  flex-grow: 1;
+  order: 1;
+}
+
+.field__element_container--after {
+  order: 2;
+}
+
+.field__element {
+  composes: base-field-element-style;
+
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+
+  color: inherit;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Specific element styles
+
+.field__element_input {
+  position: relative;
+}
+
+.field__element_textarea {
+  resize: none;
+}
+
+// Placeholder
+
+.field__placeholder {
+  composes: base-field-element-style;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+
+  overflow: hidden;
+
+  width: 100%;
+  height: 100%;
+
+  color: evtcolor(gray);
+
+  text-overflow: ellipsis;
+}
+
+.field__placeholder--input {
+  white-space: nowrap;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Icon
+*/
+
+.field__icon {
+  position: relative;
+
+  order: 2;
+
+  padding: 6px 6px 6px 0;
+  display: inline-flex;
+}
+
+.field__icon--before {
+  order: 1;
+
+  padding: 6px 0 6px 6px;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Main container
+*/
+
+.field {
+  display: inline-flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: stretch;
+
+  border: $border;
+  border-radius: $border-radius;
+
+  background: #fff;
+  box-shadow: 0 0 0 3px transparent;
+  color: evtcolor(gray, dark);
+
+  transition-timing-function: ease;
+  transition-duration: 0.3s;
+  transition-property: border-color, box-shadow;
+}
+
+// States
+
+.field--active {
+  border-color: evtcolor(gray, dark);
+
+  box-shadow: 0 0 0 3px rgba(22, 150, 136, 0.24);
+}
+
+.field--invalid {
+  border-color: evtcolor(red);
+
+  box-shadow: 0 0 0 3px rgba(evtcolor(red), 0.24);
+}
+
+.field--valid {
+}
+
+.field--disabled {
+  background: #f5f5f5;
+
+  .field__element {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .field__placeholder {
+    color: evtcolor(gray, dark);
+
+    opacity: 0.5;
+  }
+}
+
+.field--read-only {
+  border: $border;
+
+  box-shadow: 0 0 0 3px transparent;
+}
+
+.field--read-only-clear {
+  border-color: transparent;
+}
+
+// Sizes
+
+.field--size-xs {
+  width: calc((8 * 8px) + 2px);
+
+  .field__element,
+  .field__placeholder {
+    padding: $padding-size-xs;
+  }
+}
+
+.field--size-sm {
+  width: calc((18 * 8px) + 2px);
+}
+
+.field--size-md {
+  width: calc((33 * 8px) + 2px);
+}
+
+.field--fluid {
+  display: flex;
+
+  width: 100%;
+}
+
+// Styling
+
+.field--align-val-left {
+  text-align: left;
+}
+
+.field--align-val-center {
+  text-align: center;
+}
+
+.field--align-val-right {
+  text-align: right;
+}

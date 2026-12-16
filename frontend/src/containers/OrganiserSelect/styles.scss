@@ -1,0 +1,35 @@
+.modal-content {
+  p {
+    margin-bottom: 8px;
+  }
+  ul {
+    margin-bottom: 32px;
+  }
+  a {
+    color: evtcolor(green);
+
+    text-decoration: none;
+    font-weight: bold;
+
+    &:hover {
+      color: evtcolor(purple);
+    }
+  }
+}
+
+.container {
+  margin-bottom: 16px;
+}
+
+.organiser-title {
+  font-size: 24px;
+  color: evtcolor(gray, dark);
+
+  margin-bottom: 10px;
+}
+
+.button {
+  color: evtcolor(green);
+
+  padding: 0;
+}

@@ -1,0 +1,350 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** WeekView elements
+*/
+
+// Layout
+.container {
+  position: relative;
+
+  background-color: #fff;
+}
+
+.main {
+  position: relative;
+}
+
+.header {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 16px;
+}
+
+.header__left {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+
+  min-width: 250px;
+  width: 30%;
+}
+
+.header__left__events-type {
+  font-size: 18px;
+
+  color: evtcolor(gray, dark);
+  opacity: 0.8;
+}
+
+.header__day {
+  width: 10%;
+
+  display: flex;
+  justify-content: center;
+
+  text-align: center;
+}
+
+.day__number {
+  width: 28px;
+  height: 28px;
+
+  line-height: 28px;
+}
+
+.day__number--circle {
+  border-radius: 50%;
+
+  background-color: evtcolor(purple);
+  color: #fff;
+}
+
+.standalone-header {
+  font-size: 18px;
+
+  margin-top: 24px;
+  margin-bottom: 12px;
+
+  color: evtcolor(gray, dark);
+  opacity: 0.8;
+}
+
+.row {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+
+  min-height: 80px;
+
+  border: 1px solid evtcolor(gray, light);
+  border-bottom: none;
+  border-radius: 2px;
+
+  &:last-child {
+    border-bottom: 1px solid evtcolor(gray, light);
+  }
+}
+
+
+.column-left {
+  min-width: 250px;
+  width: 30%;
+
+  padding: 16px 12px;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  color: evtcolor(gray,dark);
+  background-color: #fcfcfc;
+
+  cursor: pointer;
+
+  &:hover {
+    background-color: evtcolor(green, pale);
+  }
+}
+
+.column-left--type {
+  font-weight: normal;
+  color: evtcolor(gray);
+}
+
+.column-day {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+
+  width: 10%;
+
+  background-color: #fff;
+
+  border-left: 1px solid evtcolor(gray, light);
+}
+
+.column-day--holiday {
+  background-color: #fcefef;
+}
+
+.column-day--active {
+  cursor: pointer;
+
+  &:hover {
+    background-color: evtcolor(green, pale);
+  }
+}
+
+.no-events {
+  text-align: center;
+}
+
+
+// Nav
+.nav {
+  display: flex;
+
+  flex: 1;
+  flex-flow: row nowrap;
+  align-items: center;
+
+  width: 100%;
+}
+
+.nav__arrow {
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 16px;
+
+  color: evtcolor(green);
+
+  font-size: 22px;
+
+  transition: 0.3s color ease;
+
+  &:hover {
+    color: evtcolor(gray, dark);
+  }
+}
+
+.nav__month {
+  padding: 0 4px;
+
+  color: evtcolor(gray, dark);
+
+  font-weight: 600;
+  font-size: 14px;
+}
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Filter
+*/
+
+.filter {
+  position: relative;
+
+  margin-bottom: 20px;
+
+  overflow: hidden;
+
+  border: 1px solid evtcolor(gray, light);
+  border-radius: 2px;
+
+  background: #fff;
+
+  font-size: 14px;
+}
+
+.filter-row {
+  display: flex;
+
+  position: relative;
+
+  flex-flow: row nowrap;
+  align-items: stretch;
+
+  background: evtcolor(gray, light);
+}
+
+.filter-column {
+  flex-grow: 1;
+
+  margin-left: 1px;
+
+  width: 20%;
+
+  white-space: nowrap;
+
+  transition: 0.3s width ease;
+
+  &:first-child {
+    margin-left: 0px;
+  }
+}
+
+.checkbox-container {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** EventsOverlay
+*/
+
+.balloon {
+  position: absolute;
+  z-index: 500;
+
+  margin-top: -18px;
+}
+
+.balloon--centered {
+  margin-top: 0;
+  
+  transform: translate(0, 85%);
+}
+
+.balloon--bottom {
+  margin-top: 18px;
+
+  .balloon__arrow-wrap {
+    top: -16px;
+    bottom: initial;
+
+    transform: rotate(180deg);
+  }
+
+  .balloon__arrow {
+    box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.32);
+  }
+}
+
+.balloon__arrow-wrap {
+  position: absolute;
+  right: 0;
+  bottom: -16px;
+  left: 0;
+
+  overflow: hidden;
+
+  height: 16px;
+}
+
+.balloon__arrow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+
+  width: 32px;
+  height: 32px;
+
+  background: #fff;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.32);
+
+  transform: rotate(45deg) translate(-50%, 0);
+
+  &::before {
+    display: block;
+
+    content: ' ';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    background: #fff;
+  }
+}
+
+.balloon__inner {
+  position: relative;
+  padding: 16px;
+
+  border-radius: 2px;
+
+  background: #fff;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.32);
+}
+
+.balloon__inner--fixed {
+  width: 368px;
+}
+
+.balloon__cross-button {
+  position: absolute;
+
+  z-index: 1000;
+
+  padding: 0;
+
+  top: 4px;
+  right: 4px;
+}
+
+.balloon__cross-button__circle {
+  height: 24px;
+  width: 24px;
+
+  background-color: #fff;
+  border-radius: 12px;
+
+  line-height: 29px;
+  text-align: center;
+}

@@ -1,0 +1,88 @@
+.container {
+  font-size: 16px;
+}
+
+.form {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.form__buttons {
+  margin-left: -4px;
+  margin-right: -4px;
+  text-align: center;
+}
+
+.button {
+  min-width: 100px;
+  margin: 8px 4px 0;
+}
+
+.cancel-button {
+  composes: button;
+  display: inline-block;
+
+  @media (--sm){
+    display: none;
+  }
+}
+
+.features {
+  display: flex;
+
+  flex-flow: row nowrap;
+  justify-content: space-between;
+
+  margin: 32px 0;
+
+  padding: 0 8px;
+
+  font-size: 0.875em;
+
+  @media (--sm) {
+    padding: 0 24px;
+  }
+}
+
+.features__item {
+  flex: 1;
+
+  max-width: 174px;
+  width: 33.333333333%;
+
+  text-align: center;
+}
+
+.features__item__img {
+  position: relative;
+
+  overflow: hidden;
+
+  margin: 0 auto 16px;
+
+  width: 136px;
+
+  border-radius: 50%;
+
+  background-color: #f4f5f9;
+  background-position: center center;
+  background-size: contain;
+
+  &::after {
+    display: block;
+
+    content: ' ';
+
+    padding-bottom: 100%;
+
+    width: 100%;
+    height: 0;
+  }
+}
+
+.features__item__title {
+  color: inherit;
+
+  font-size: inherit;
+  line-height: inherit;
+}

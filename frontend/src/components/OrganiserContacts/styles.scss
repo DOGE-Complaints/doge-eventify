@@ -1,0 +1,134 @@
+.container {
+  position: relative;
+}
+
+.block {
+  margin-bottom: 24px;
+
+  font-size: 16px;
+  line-height: 1.375;
+
+  p {
+    margin: 0 0 8px;
+
+    font-weight: normal;
+    font-size: 100%;
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Contact
+*/
+
+.contact {
+  position: relative;
+
+  margin-bottom: 8px;
+
+  padding-bottom: 1px;
+  padding-left: 30px;
+
+  color: evtcolor(green);
+
+  text-overflow: ellipsis;
+}
+
+.contact--wo-padding-left {
+  padding-left: 0;
+}
+
+.contact__inner {
+  display: flex;
+  align-items: center;
+  flex-flow: row wrap;
+  width: 100%;
+
+  position: relative;
+  line-height: 1.357142857;
+
+  div:nth-last-child(2) {
+    margin-bottom: 0;
+  }
+}
+
+.contact__item {
+  display: inline-flex;
+  align-items: center;
+  flex-flow: row nowrap;
+  margin-bottom: 8px;
+  max-width: 100%;
+}
+
+.contact__item--wide {
+  width: 100%;
+}
+
+.contact__langs {
+  text-transform: uppercase;
+}
+
+.contact__icon {
+  position: absolute;
+  top: 1px;
+  left: 0;
+
+  line-height: 1;
+}
+
+.copy-btn {
+  display: inline-flex;
+
+  align-items: center;
+
+  padding: 0 0 0 7px;
+
+  color: evtcolor(green);
+
+  text-decoration: none;
+
+  transition: 0.3s color ease;
+
+  &:hover, &:focus {
+    text-decoration: none;
+  }
+
+  &:hover {
+    color: evtcolor(purple);
+  }
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+** Icons
+*/
+
+.url_icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  line-height: 1;
+
+  transform: translate(0, -50%);
+}
+
+.mail_icon {
+  padding-top: 2px;
+}
+
+.phone_icon {
+  padding-top: 1px;
+}
+
+.show-btn {
+  position: absolute;
+  top: 0;
+  right: -45px;
+
+  padding: 0;
+
+  color: evtcolor(green);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
