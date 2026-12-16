@@ -1,0 +1,45 @@
+# Secrets — never commit (only .env.example files without values)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+docker-compose.yml
+api/docker-compose.yml
+*.pem
+*.key
+auth.json
+
+# Archive-only CI config (may contain tokens)
+.gitlab-ci.yml
+.gitlab/
+
+# PHP / Laravel
+api/vendor/
+api/storage/*.key
+api/storage/logs/*
+api/storage/framework/cache/data/*
+api/storage/framework/sessions/*
+api/storage/framework/views/*
+api/storage/app/public/*
+api/storage/medialibrary/*
+api/public/storage
+api/public/media/
+!**/.gitkeep
+
+# Node / Next
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+yarn-error.log*
+
+# Local
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
+backups/
+*.sql
+*.dump
