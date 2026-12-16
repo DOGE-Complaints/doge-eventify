@@ -17,4 +17,6 @@ All data in this project is synthetic. Demo accounts use `@example.test` address
 
 Audit logs (anomalies, vulnerabilities, upgrade needs, deploy log): [`docs/audit/INDEX.md`](docs/audit/INDEX.md).
 
+Architecture (data model, backend service map, diagrams): [`docs/architecture/README.md`](docs/architecture/README.md).
+
 See `CLAUDE.md` for how to run, and `requirements/INDEX.md` for requirements.

@@ -1,0 +1,1045 @@
+// Eventify data model (2018 snapshot), generated from PostgreSQL catalogs by tools/generate.py
+// Open in https://dbdiagram.io . Dotted notes mark relations without FK.
+
+Enum event_format {
+  "CONCERT"
+  "THEATER"
+  "SHOW"
+  "STAND_UP_SHOW"
+  "COURSE"
+  "MASTER_CLASS_WORKSHOP"
+  "LITERATURE_GATHERING"
+  "LECTURE"
+  "EXPO"
+  "IN_DOOR_EXCURSION"
+  "OUT_DOOR_EXCURSION"
+  "HOLIDAY_CAMP"
+  "MEETUP"
+  "INTERACTIVE_ACTIVITY"
+}
+
+Enum event_audience {
+  "FAMILY"
+  "KIDS"
+  "ADULTS"
+}
+
+Enum language_level {
+  "BASIC"
+  "CONVERSATIONAL"
+  "FLUENT"
+  "NATIVE"
+}
+
+Enum age_category {
+  "BABY"
+  "TODDLER"
+  "PRIMARY"
+  "TEEN"
+  "JUNIOR"
+  "ADULT"
+  "SENIOR"
+}
+
+Enum reservation {
+  "REQUIRED"
+  "OPTIONAL"
+  "NOT_POSSIBLE"
+}
+
+Enum adult_presence {
+  "MANDATORY"
+  "OPTIONAL"
+  "NOT_ALLOWED"
+}
+
+Enum price_per {
+  "SESSION"
+  "PACK"
+  "WEEK"
+  "MONTH"
+  "TRIMESTER"
+  "SEMESTER"
+  "YEAR"
+}
+
+Enum payment_method {
+  "CASH"
+  "BANK_TRANSFER"
+  "BANK_CARD"
+  "ONLINE_BOOKING"
+}
+
+Enum scheduling_type {
+  "SPECIFIC_DATES"
+  "REGULAR"
+  "EXHIBITION"
+}
+
+Enum review_status {
+  ""
+  "IN_REVIEW"
+  "APPROVED"
+  "DISAPPROVED"
+}
+
+Enum plan_unit {
+  "DAY"
+  "MONTH"
+  "YEAR"
+}
+
+Enum payment_status {
+  "OPEN"
+  "CANCELLED"
+  "EXPIRED"
+  "FAILED"
+  "PENDING"
+  "PAID"
+  "PAIDOUT"
+  "REFUNDED"
+  "CHARGED_BACK"
+}
+
+Enum url_type {
+  "FACEBOOK"
+  "TWITTER"
+  "VKONTAKTE"
+  "INSTAGRAM"
+  "YOUTUBE"
+  "GLOBE"
+  "EXTERNAL_SIGNUP"
+}
+
+Enum ticket_status {
+  "RESERVED"
+  "CONFIRMED"
+  "PAID"
+  "CANCELED"
+}
+
+TableGroup 01_geo_places {
+  countries
+  regions
+  cities
+  addresses
+  places
+  places_lls
+  place_memberships
+  place_memberships_lls
+  locations
+  locations_lls
+}
+
+TableGroup 02_identity {
+  users
+  roles
+  role_user
+  oauth_identities
+  email_confirmations
+  password_resets
+  gates
+}
+
+TableGroup 03_organisers {
+  organisers
+  organisers_lls
+  organiser_user
+  organiser_follower
+  organiser_tag
+  organiser_media
+  contacts
+  urls
+  video_urls
+  payment_options
+  payment_options_lls
+  location_payment_option
+  holiday_breaks
+  holiday_breaks_lls
+  organiser_calendars
+  external_organiser_calendars
+}
+
+TableGroup 04_events {
+  events
+  events_lls
+  event_instances
+  event_tag
+  event_media
+  event_url
+  contact_event
+  event_holiday_break
+  calendar
+  formats
+  formats_lls
+  tags
+  tags_lls
+}
+
+TableGroup 05_pricing {
+  price_groups
+  prices
+  price_categories
+  price_categories_lls
+  currencies
+}
+
+TableGroup 06_registration {
+  ticket_configs
+  tickets
+  clients
+  forms
+  form_ticket_config
+}
+
+TableGroup 07_billing {
+  plans
+  plans_lls
+  orders
+  products
+  products_llc
+}
+
+TableGroup 08_engagement {
+  media
+  votes
+  filter_subscriptions
+  affiches
+  affiche_organiser
+  affiche_place
+  affiche_user
+}
+
+TableGroup 09_system {
+  migrations
+}
+
+Table addresses {
+  id integer [pk, not null]
+  city_id integer
+  address text [not null]
+  postal_code varchar(255)
+  point point [not null]
+  created_at timestamp
+  updated_at timestamp
+  google_place_id varchar(255) [unique]
+  created_by integer
+  updated_by integer
+}
+
+Table affiche_organiser {
+  affiche_id integer [not null]
+  organiser_id integer [not null]
+  indexes {
+    (affiche_id, organiser_id) [pk]
+  }
+}
+
+Table affiche_place {
+  affiche_id integer [not null]
+  place_id integer [not null]
+  indexes {
+    (affiche_id, place_id) [pk]
+  }
+}
+
+Table affiche_user {
+  affiche_id integer [not null]
+  user_id integer [not null]
+  indexes {
+    (affiche_id, user_id) [pk]
+  }
+}
+
+Table affiches {
+  id integer [pk, not null]
+  alias varchar(255) [not null, unique]
+  filter_string text
+  search_config jsonb
+  created_at timestamp
+  updated_at timestamp
+  created_by integer [not null]
+  updated_by integer [not null]
+}
+
+Table calendar {
+  curr_date date [pk, not null]
+  week_day integer [not null]
+  week_number integer [not null]
+}
+
+Table cities {
+  id integer [pk, not null]
+  alias varchar(255) [unique]
+  point point
+  created_at timestamp
+  updated_at timestamp
+  title varchar(255) [not null]
+  zoom integer
+  country_id integer
+}
+
+Table clients {
+  id integer [pk, not null]
+  organiser_id integer [not null]
+  user_id integer [not null]
+  form_data jsonb
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table contact_event {
+  event_id integer [not null]
+  contact_id integer [not null]
+  indexes {
+    (event_id, contact_id) [pk]
+  }
+}
+
+Table contacts {
+  id integer [pk, not null]
+  title varchar(255)
+  phones jsonb
+  emails jsonb
+  languages jsonb
+  created_at timestamp
+  updated_at timestamp
+  organiser_id integer [not null]
+}
+
+Table countries {
+  id integer [pk, not null]
+  iso char(2)
+  locale char(2)
+  currency_iso char(3)
+  phone_code varchar(5)
+  point point
+  created_at timestamp
+  updated_at timestamp
+  title varchar(255) [not null]
+}
+
+Table currencies {
+  iso char(3) [pk, not null]
+  symbol char(1) [not null]
+  prepend boolean [default: `false`]
+}
+
+Table email_confirmations {
+  id integer [pk, not null]
+  user_id integer
+  email varchar(255) [not null]
+  confirmation_code char(4) [not null]
+  created_at timestamp [not null]
+  data jsonb
+}
+
+Table event_holiday_break {
+  event_id integer [not null]
+  holiday_break_id integer [not null]
+  indexes {
+    (event_id, holiday_break_id) [pk]
+  }
+}
+
+Table event_instances {
+  id bigint [pk, not null]
+  event_id integer [not null]
+  location_id integer
+  price_group_id integer
+  starts_at time
+  duration smallint
+  date date
+  week_day smallint
+  week_number smallint
+  day_part integer [default: `0`]
+}
+
+Table event_media {
+  event_id integer [not null]
+  media_id integer [not null]
+  indexes {
+    (event_id, media_id) [pk]
+  }
+}
+
+Table event_tag {
+  event_id integer [not null]
+  tag_id integer [not null]
+  indexes {
+    (event_id, tag_id) [pk]
+  }
+}
+
+Table event_url {
+  url_id integer [not null]
+  event_id integer [not null]
+  indexes {
+    (url_id, event_id) [pk]
+  }
+}
+
+Table events {
+  id integer [pk, not null]
+  cover_media_id integer
+  date_from date
+  date_to date
+  age_from double
+  age_to double
+  is_free_event boolean [not null, default: `false`]
+  age_categories jsonb
+  languages jsonb
+  published boolean [not null, default: `false`]
+  approved boolean [not null, default: `false`]
+  organiser_id integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  created_by integer [not null]
+  updated_by integer [not null]
+  metadata jsonb
+  audience event_audience
+  adult_presence adult_presence
+  scheduling_type scheduling_type
+  status review_status
+  status_changed_by integer
+  status_changed_at timestamp
+  format_id integer
+  slug varchar(255)
+}
+
+Table events_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  event_id integer [not null]
+  title varchar(255)
+  description text
+  lexemes tsvector
+  pricing_comment text
+  title_lexemes tsvector [not null, default: `''::tsvector`]
+  description_lexemes tsvector [not null, default: `''::tsvector`]
+  indexes {
+    (event_id, locale) [unique]
+  }
+}
+
+Table external_organiser_calendars {
+  calendar_id uuid [not null]
+  organiser_id integer [not null]
+  external_id varchar(255) [pk, not null]
+  options jsonb
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table filter_subscriptions {
+  id integer [pk, not null]
+  created_by integer
+  updated_by integer
+  created_at timestamp
+  updated_at timestamp
+  url_params jsonb
+}
+
+Table form_ticket_config {
+  form_id integer [not null]
+  ticket_config_id integer [not null]
+}
+
+Table formats {
+  id integer [pk, not null]
+  published boolean [not null, default: `true`]
+  _lft integer [not null, default: `0`]
+  _rgt integer [not null, default: `0`]
+  parent_id integer
+  enum_format event_format
+}
+
+Table formats_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  format_id integer [not null]
+  title varchar(255) [not null]
+  description text
+  indexes {
+    (format_id, locale) [unique]
+  }
+}
+
+Table forms {
+  id integer [pk, not null]
+  organiser_id integer [not null]
+  file_media_id integer
+  title varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+  created_by integer [not null]
+  updated_by integer [not null]
+  deleted_by integer
+  json_schema jsonb
+  ui_schema jsonb
+  data jsonb
+  lang char(2)
+  organiser_email_tmpl text
+  client_email_tmpl text
+  deleted_at timestamp
+}
+
+Table gates {
+  id integer [pk, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table holiday_breaks {
+  id integer [pk, not null]
+  from_date date [not null]
+  to_date date [not null]
+  organiser_id integer
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table holiday_breaks_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  holiday_break_id integer [not null]
+  title varchar(255) [not null]
+  indexes {
+    (holiday_break_id, locale) [unique]
+  }
+}
+
+Table location_payment_option {
+  payment_option_id integer [not null]
+  location_id integer [not null]
+  indexes {
+    (payment_option_id, location_id) [pk]
+  }
+}
+
+Table locations {
+  id integer [pk, not null]
+  point point
+  address_id integer
+  organiser_id integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  place_id integer
+}
+
+Table locations_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  location_id integer [not null]
+  title varchar(255)
+  description text
+  indexes {
+    (location_id, locale) [unique]
+  }
+}
+
+Table media {
+  id integer [pk, not null]
+  model_type varchar(255) [not null]
+  model_id bigint [not null]
+  collection_name varchar(255) [not null]
+  name varchar(255) [not null]
+  file_name varchar(255) [not null]
+  mime_type varchar(255)
+  disk varchar(255) [not null]
+  size integer [not null]
+  manipulations json [not null]
+  custom_properties json [not null]
+  order_column integer
+  created_at timestamp
+  updated_at timestamp
+  responsive_images jsonb
+}
+
+Table migrations {
+  id integer [pk, not null]
+  migration varchar(255) [not null]
+  batch integer [not null]
+}
+
+Table oauth_identities {
+  id integer [pk, not null]
+  user_id integer [not null]
+  provider_user_id varchar(255) [not null]
+  provider varchar(255) [not null]
+  token varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table orders {
+  id uuid [pk, not null]
+  product_id varchar(255)
+  payment_id varchar(255)
+  created_at timestamp
+  updated_at timestamp
+  payment_status payment_status
+  plan_id integer [not null]
+  payed_by integer
+}
+
+Table organiser_calendars {
+  id uuid [pk, not null]
+  organiser_id integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  created_by integer [not null]
+  updated_by integer [not null]
+  enabled boolean [not null, default: `false`]
+  enabled_at timestamp
+  seconds_left integer
+  indexes {
+    (id, organiser_id) [unique]
+  }
+}
+
+Table organiser_follower {
+  organiser_id integer [not null]
+  user_id integer [not null]
+  indexes {
+    (organiser_id, user_id) [pk]
+  }
+}
+
+Table organiser_media {
+  organiser_id integer [not null]
+  media_id integer [not null]
+  indexes {
+    (organiser_id, media_id) [pk]
+  }
+}
+
+Table organiser_tag {
+  organiser_id integer [not null]
+  tag_id integer [not null]
+  indexes {
+    (organiser_id, tag_id) [pk]
+  }
+}
+
+Table organiser_user {
+  organiser_id integer [not null]
+  user_id integer [not null]
+  chosen boolean [not null, default: `false`]
+  indexes {
+    (organiser_id, user_id) [pk]
+  }
+}
+
+Table organisers {
+  id integer [pk, not null]
+  name varchar(255)
+  slug varchar(255)
+  created_by integer [not null]
+  updated_by integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  alias text [unique]
+  activity_types jsonb
+  languages jsonb
+  cover_media_id integer
+  published boolean [not null, default: `false`]
+  status review_status
+  demo_lang char(2)
+  status_changed_by integer
+  status_changed_at timestamp
+}
+
+Table organisers_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  organiser_id integer [not null]
+  title varchar(255)
+  description text
+  title_lexemes tsvector [not null, default: `''::tsvector`]
+  description_lexemes tsvector [not null, default: `''::tsvector`]
+  indexes {
+    (organiser_id, locale) [unique]
+  }
+}
+
+Table password_resets {
+  email varchar(255) [not null]
+  token varchar(255) [not null]
+  created_at timestamp
+}
+
+Table payment_options {
+  id integer [pk, not null]
+  organiser_id integer [not null]
+  payment_method payment_method
+  url varchar(500)
+}
+
+Table payment_options_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  payment_option_id integer [not null]
+  title varchar(255)
+  details text
+  indexes {
+    (payment_option_id, locale) [unique]
+  }
+}
+
+Table place_memberships {
+  id integer [pk, not null]
+  place_id integer [not null]
+}
+
+Table place_memberships_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  place_membership_id integer [not null]
+  title varchar(255) [not null]
+  description text
+  indexes {
+    (place_membership_id, locale) [unique]
+  }
+}
+
+Table places {
+  id integer [pk, not null]
+  contact_id integer
+  created_by integer [not null]
+  updated_by integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  address_id integer
+  status review_status
+  published boolean [not null, default: `false`]
+  status_changed_by integer
+  status_changed_at timestamp
+  published_by integer
+  published_at timestamp
+}
+
+Table places_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  place_id integer [not null]
+  title varchar(255) [not null]
+  description text
+  title_lexemes tsvector [not null, default: `''::tsvector`]
+  description_lexemes tsvector [not null, default: `''::tsvector`]
+  indexes {
+    (place_id, locale) [unique]
+  }
+}
+
+Table plans {
+  id integer [pk, not null]
+  duration integer [not null, default: `1`]
+  cost integer
+  starts_at timestamp [not null]
+  ends_at timestamp [not null]
+  published boolean [not null]
+  ordering integer [not null, default: `0`]
+  state smallint [not null, default: `'1'::smallint`]
+  locale char(5) [not null]
+  currency_iso char(3) [not null]
+  created_at timestamp
+  updated_at timestamp
+  unit plan_unit
+}
+
+Table plans_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  plan_id integer [not null]
+  title varchar(255) [not null]
+  description text [not null]
+  indexes {
+    (plan_id, locale) [unique]
+  }
+}
+
+Table price_categories {
+  id integer [pk, not null]
+  organiser_id integer
+  age_from smallint
+  age_to smallint
+  age_categories jsonb
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table price_categories_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  price_category_id integer [not null]
+  title varchar(255)
+  description text
+  indexes {
+    (price_category_id, locale) [unique]
+  }
+}
+
+Table price_groups {
+  id integer [pk, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table prices {
+  id integer [pk, not null]
+  price_category_id integer
+  price_group_id integer [not null]
+  currency_iso char(3)
+  amount double
+  per price_per
+}
+
+Table products {
+  id integer [pk, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products_llc {
+  id integer [pk, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table regions {
+  id integer [pk, not null]
+  title varchar(255) [not null]
+  country_id integer
+  point point
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table role_user {
+  user_id integer [not null]
+  role_id integer [not null]
+  indexes {
+    (user_id, role_id) [pk]
+  }
+}
+
+Table roles {
+  id integer [pk, not null]
+  name varchar(255) [not null, unique]
+  display_name varchar(255)
+  description varchar(255)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tags {
+  id integer [pk, not null]
+  published boolean [not null, default: `false`]
+  _lft integer [not null, default: `0`]
+  _rgt integer [not null, default: `0`]
+  parent_id integer
+  published_by integer
+  published_at timestamp
+}
+
+Table tags_lls {
+  id integer [pk, not null]
+  locale char(2) [not null]
+  tag_id integer [not null]
+  title varchar(255) [not null]
+  indexes {
+    (tag_id, locale) [unique]
+  }
+}
+
+Table ticket_configs {
+  id integer [pk, not null]
+  event_id integer [not null]
+  location_id integer [not null]
+  organiser_id integer [not null]
+  capacity integer
+  date date [not null]
+  starts_at varchar(255)
+  duration integer
+  enabled boolean [not null, default: `false`]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tickets {
+  id integer [pk, not null]
+  ticket_config_id integer [not null]
+  user_id integer [not null]
+  message text
+  price integer
+  price_currency char(3)
+  form_data jsonb
+  created_at timestamp
+  updated_at timestamp
+  price_per price_per
+  status ticket_status [default: `'RESERVED'::ticket_status`]
+  client_id integer
+  form_language char(2)
+}
+
+Table urls {
+  id integer [pk, not null]
+  title varchar(255)
+  url varchar(500) [not null]
+  organiser_id integer [not null]
+  type url_type
+}
+
+Table users {
+  id integer [pk, not null]
+  name varchar(255)
+  interface_language varchar(255) [not null, default: `'en'::character varying`]
+  email varchar(255)
+  password varchar(255)
+  languages json
+  activated boolean [not null, default: `false`]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+  sign_up_geo point
+  last_seen_geo point
+  sign_up_ip inet
+  last_seen_ip inet
+}
+
+Table video_urls {
+  id integer [pk, not null]
+  title varchar(255)
+  url varchar(500) [not null]
+  organiser_id integer [not null]
+}
+
+Table votes {
+  id bigint [pk, not null]
+  voteable_id integer [not null]
+  voteable_type varchar(255) [not null]
+  user_id integer [not null]
+  vote smallint [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: addresses.city_id > cities.id [delete: restrict]
+Ref: affiche_organiser.affiche_id > affiches.id [delete: cascade]
+Ref: affiche_organiser.organiser_id > organisers.id [delete: cascade]
+Ref: affiche_place.affiche_id > affiches.id [delete: cascade]
+Ref: affiche_place.place_id > places.id [delete: cascade]
+Ref: affiche_user.affiche_id > affiches.id [delete: cascade]
+Ref: affiche_user.user_id > users.id [delete: cascade]
+Ref: affiches.created_by > users.id [delete: cascade]
+Ref: affiches.updated_by > users.id [delete: cascade]
+Ref: cities.country_id > countries.id [delete: cascade]
+Ref: clients.organiser_id > organisers.id [delete: cascade]
+Ref: clients.user_id > users.id [delete: cascade]
+Ref: contact_event.contact_id > contacts.id [delete: cascade]
+Ref: contact_event.event_id > events.id [delete: cascade]
+Ref: contacts.organiser_id > organisers.id [delete: cascade]
+Ref: countries.currency_iso > currencies.iso [delete: cascade]
+Ref: email_confirmations.user_id > users.id [delete: cascade]
+Ref: event_holiday_break.event_id > events.id [delete: cascade]
+Ref: event_holiday_break.holiday_break_id > holiday_breaks.id [delete: cascade]
+Ref: event_instances.event_id > events.id [delete: cascade]
+Ref: event_instances.location_id > locations.id [delete: cascade]
+Ref: event_instances.price_group_id > price_groups.id [delete: cascade]
+Ref: event_media.event_id > events.id [delete: cascade]
+Ref: event_media.media_id > media.id [delete: cascade]
+Ref: event_tag.event_id > events.id [delete: cascade]
+Ref: event_tag.tag_id > tags.id [delete: cascade]
+Ref: event_url.event_id > events.id [delete: cascade]
+Ref: event_url.url_id > urls.id [delete: cascade]
+Ref: events.cover_media_id > media.id [delete: cascade]
+Ref: events.created_by > users.id [delete: cascade]
+Ref: events.organiser_id > organisers.id [delete: cascade]
+Ref: events.status_changed_by > users.id [delete: cascade]
+Ref: events_lls.event_id > events.id [delete: cascade]
+Ref: external_organiser_calendars.calendar_id > organiser_calendars.id [delete: cascade]
+Ref: external_organiser_calendars.organiser_id > organisers.id [delete: cascade]
+Ref: filter_subscriptions.created_by > users.id [delete: cascade]
+Ref: filter_subscriptions.updated_by > users.id [delete: cascade]
+Ref: form_ticket_config.form_id > forms.id [delete: cascade]
+Ref: form_ticket_config.ticket_config_id > ticket_configs.id [delete: cascade]
+Ref: formats_lls.format_id > formats.id [delete: cascade]
+Ref: forms.file_media_id > media.id [delete: cascade]
+Ref: forms.organiser_id > organisers.id [delete: cascade]
+Ref: holiday_breaks.organiser_id > organisers.id [delete: cascade]
+Ref: holiday_breaks_lls.holiday_break_id > holiday_breaks.id [delete: cascade]
+Ref: location_payment_option.location_id > locations.id [delete: cascade]
+Ref: location_payment_option.payment_option_id > payment_options.id [delete: cascade]
+Ref: locations.address_id > addresses.id [delete: cascade]
+Ref: locations.organiser_id > organisers.id [delete: cascade]
+Ref: locations.place_id > places.id [delete: cascade]
+Ref: locations_lls.location_id > locations.id [delete: cascade]
+Ref: oauth_identities.user_id > users.id [delete: cascade]
+Ref: orders.payed_by > users.id [delete: cascade]
+Ref: orders.plan_id > plans.id [delete: restrict]
+Ref: organiser_calendars.created_by > users.id [delete: cascade]
+Ref: organiser_calendars.organiser_id > organisers.id [delete: cascade]
+Ref: organiser_calendars.updated_by > users.id [delete: cascade]
+Ref: organiser_follower.organiser_id > organisers.id [delete: cascade]
+Ref: organiser_follower.user_id > users.id [delete: cascade]
+Ref: organiser_media.media_id > media.id [delete: cascade]
+Ref: organiser_media.organiser_id > organisers.id [delete: cascade]
+Ref: organiser_tag.organiser_id > organisers.id [delete: cascade]
+Ref: organiser_tag.tag_id > tags.id [delete: cascade]
+Ref: organiser_user.organiser_id > organisers.id [delete: cascade]
+Ref: organiser_user.user_id > users.id [delete: cascade]
+Ref: organisers.created_by > users.id [delete: cascade]
+Ref: organisers.status_changed_by > users.id [delete: cascade]
+Ref: organisers_lls.organiser_id > organisers.id [delete: cascade]
+Ref: payment_options.organiser_id > organisers.id [delete: cascade]
+Ref: payment_options_lls.payment_option_id > payment_options.id [delete: cascade]
+Ref: place_memberships.place_id > places.id [delete: cascade]
+Ref: place_memberships_lls.place_membership_id > place_memberships.id [delete: cascade]
+Ref: places.address_id > addresses.id [delete: cascade]
+Ref: places.contact_id > contacts.id [delete: cascade]
+Ref: places.created_by > users.id [delete: cascade]
+Ref: places.published_by > users.id [delete: cascade]
+Ref: places.status_changed_by > users.id [delete: cascade]
+Ref: places_lls.place_id > places.id [delete: cascade]
+Ref: plans.currency_iso > currencies.iso [delete: cascade]
+Ref: plans_lls.plan_id > plans.id [delete: cascade]
+Ref: price_categories.organiser_id > organisers.id [delete: cascade]
+Ref: price_categories_lls.price_category_id > price_categories.id [delete: cascade]
+Ref: prices.currency_iso > currencies.iso [delete: cascade]
+Ref: prices.price_category_id > price_categories.id [delete: cascade]
+Ref: prices.price_group_id > price_groups.id [delete: cascade]
+Ref: regions.country_id > countries.id [delete: restrict]
+Ref: role_user.role_id > roles.id [delete: cascade]
+Ref: role_user.user_id > users.id [delete: cascade]
+Ref: tags.published_by > users.id [delete: cascade]
+Ref: tags_lls.tag_id > tags.id [delete: cascade]
+Ref: ticket_configs.event_id > events.id [delete: cascade]
+Ref: ticket_configs.location_id > locations.id [delete: cascade]
+Ref: ticket_configs.organiser_id > organisers.id [delete: cascade]
+Ref: tickets.client_id > clients.id [delete: cascade]
+Ref: tickets.ticket_config_id > ticket_configs.id [delete: cascade]
+Ref: tickets.user_id > users.id [delete: cascade]
+Ref: urls.organiser_id > organisers.id [delete: cascade]
+Ref: video_urls.organiser_id > organisers.id [delete: cascade]
+Ref: votes.user_id > users.id [delete: cascade]
+
+// implicit: events.format_id -> formats.id (no FK; views join on it)
+// implicit: events.updated_by -> users.id (audit column without FK)
+// implicit: organisers.updated_by -> users.id (audit column without FK)
+// implicit: organisers.cover_media_id -> media.id (no FK; organiser_views joins on it)
+// implicit: places.updated_by -> users.id (audit column without FK)
+// implicit: addresses.created_by -> users.id (audit column without FK)
+// implicit: addresses.updated_by -> users.id (audit column without FK)
+// implicit: forms.created_by -> users.id (audit column without FK)
+// implicit: forms.updated_by -> users.id (audit column without FK)
+// implicit: forms.deleted_by -> users.id (soft delete, no FK)
+// implicit: formats.parent_id -> formats.id (nested set tree (_lft/_rgt))
+// implicit: tags.parent_id -> tags.id (nested set tree (_lft/_rgt))
+// implicit: tickets.price_currency -> currencies.iso (copy of the price currency, no FK)
+// polymorphic: media.model_id -> organisers.id (media.model_type = 'organisers' (only value in data))
+// polymorphic: votes.voteable_id -> events.id (votes.voteable_type = 'events')
+// polymorphic: votes.voteable_id -> organisers.id (votes.voteable_type = 'organisers')
+// logical: event_instances.date -> calendar.curr_date (trigger copies week_day/week_number; get_repeats_for joins on week_day/week_number)
+// logical: orders.product_id -> organiser_calendars.id (varchar holding the paid calendar UUID (see backend payment flow))
+// logical: ticket_configs.event_id -> event_instances.event_id (a session is (event, location, date, starts_at); no event_instance_id)
