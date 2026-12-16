@@ -29,7 +29,7 @@ RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 
 COPY . ./
 RUN composer dump-autoload --optimize \
- && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public storage/medialibrary/temp bootstrap/cache \
+ && mkdir -p public/media storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public storage/medialibrary/temp bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache public/media \
  && chmod +x /usr/local/bin/start.sh
 

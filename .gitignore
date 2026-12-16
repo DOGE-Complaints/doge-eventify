@@ -25,7 +25,8 @@ api/storage/framework/views/*
 api/storage/app/public/*
 api/storage/medialibrary/*
 api/public/storage
-api/public/media/
+api/public/media/*
+!api/public/media/logo.png
 !**/.gitkeep
 
 # Node / Next
