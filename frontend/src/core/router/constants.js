@@ -1,5 +1,0 @@
-export const routerStates = {
-  INITIAL: 'INITIAL',
-  TRANSITIONING: 'TRANSITIONING',
-  TRANSITIONED: 'TRANSITIONED',
-};

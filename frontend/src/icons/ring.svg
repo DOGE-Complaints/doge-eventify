@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="13px" height="16px" viewBox="0 0 13 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g transform="translate(-41.000000, -121.000000)" fill-rule="nonzero" fill="#169688">
-            <path d="M46,135 C46,136.105528 46.6708543,137 48,137 C48.3291457,137 49,136.105528 49,135 L46,135 Z M52,133 L52,128 C52.4688889,125.472222 50.8438889,123.356667 49,123 L49,122 C48.6483333,121.552222 48.1355556,121 48,121 C46.8644444,121 46.3516667,121.552222 46,122 L46,123 C44.1561111,123.356667 42.5311111,125.472222 43,128 L43,133 L41,134 L41,135 L54,135 L54,134 L52,133 Z" id="Shape"></path>
-        </g>
-    </g>
-</svg>

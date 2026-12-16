@@ -1,8 +1,0 @@
-{
-  "watch": [
-    "nodemon.json",
-    "src/shared/*.js",
-    "src/routes.js",
-    "server/*"
-  ]
-}
