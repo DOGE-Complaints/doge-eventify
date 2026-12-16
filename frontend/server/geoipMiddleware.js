@@ -14,26 +14,24 @@ function createDbInstance() {
   });
 }
 
+// Revival: demo data is about Tallinn, so Tallinn is the fallback (was St Petersburg).
+// GEO_FORCE=tallinn makes every visitor start in Tallinn (useful for the public demo).
 const defaultIpLookupFallback = {
   country: {
-    code: 'RU',
-    ...countries['RU'],
+    code: 'EE',
+    ...countries['EE'],
   },
   city: {
     names: {
-      de: 'Sankt Petersburg',
-      en: 'St Petersburg',
-      es: 'San Petersburgo',
-      fr: 'Saint-Pétersbourg',
-      ja: 'サンクトペテルブルク',
-      'pt-BR': 'São Petersburgo',
-      ru: 'Санкт-Петербург',
-      'zh-CN': '圣彼得堡',
+      en: 'Tallinn',
+      et: 'Tallinn',
+      fr: 'Tallinn',
+      ru: 'Таллин',
     },
   },
-  latlng: [60.0922, 30.2368],
+  latlng: [59.437, 24.7536],
   accuracyRadius: 30,
-  timeZone: 'Europe/Moscow',
+  timeZone: 'Europe/Tallinn',
 };
 
 module.exports = (
@@ -42,6 +40,10 @@ module.exports = (
   createDbInstance();
 
   const getGeoData = ip => {
+    if (process.env.GEO_FORCE === 'tallinn') {
+      return ipLookupFallback;
+    }
+
     // IPV6 addresses can include IPV4 addresses
     // So req.ip can be '::ffff:86.3.182.58'
     if (ip.includes('::ffff:')) {

@@ -26,6 +26,8 @@ module.exports = (nextConfig = {}) => {
             GOOGLE_API_KEY: JSON.stringify(appCfg.GOOGLE_API_KEY),
             YANDEX_API_KEY: JSON.stringify(appCfg.YANDEX_API_KEY),
             API_URL: JSON.stringify(process.env.API_URL),
+            // Revival: public origin of this site (API is proxied at /api)
+            SITE_ORIGIN: JSON.stringify(process.env.SITE_ORIGIN || ''),
             LANDING_URL: JSON.stringify(appCfg.LANDING_URL),
             EMAILJS_USER: JSON.stringify(appCfg.EMAILJS_USER),
             EMAILJS_SCRIPT_SRC: JSON.stringify(appCfg.EMAILJS_SCRIPT_SRC),

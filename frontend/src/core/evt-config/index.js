@@ -41,7 +41,8 @@ const Stage = function EvtStage(
   PUBLIC_PATH = '/',
 ) {
   const enumValue = StageEnum.of(STAGE);
-  const origin = stageOriginMap[enumValue.symbol];
+  // Revival: SITE_ORIGIN (build-time) overrides the historical stage domains
+  const origin = process.env.SITE_ORIGIN || stageOriginMap[enumValue.symbol];
 
   defineReadOnlyProp(this, 'raw', STAGE);
   defineReadOnlyProp(this, 'enumValue', enumValue);

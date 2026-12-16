@@ -21,6 +21,7 @@ const {
   getLocaleFromRequest,
 } = require('./intl');
 const logger = require('./logger');
+const apiProxy = require('./apiProxy');
 const routes = require('../src/routes');
 
 const dev = process.env.NODE_ENV !== 'production';
@@ -61,6 +62,11 @@ app.prepare().then(() => {
     server.use(helmet());
     server.use(compression());
     server.use(morgan('combined'));
+  }
+
+  /* Revival: proxy /api and /media to the API service (API_PROXY_TARGET) */
+  if (process.env.API_PROXY_TARGET) {
+    server.use(['/api', '/media'], apiProxy(process.env.API_PROXY_TARGET));
   }
 
   /* Setup redirects */

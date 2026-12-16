@@ -3,6 +3,11 @@ const cookie = require('js-cookie');
 const getBuildTargetDomain = () => {
   const target = process.env.STAGE || 'prod';
 
+  // Revival: host-only cookies when running on a custom origin
+  if (process.env.SITE_ORIGIN) {
+    return '';
+  }
+
   if (process.env.NODE_ENV !== 'production') {
     return '';
   } else if (target === 'prod') {
