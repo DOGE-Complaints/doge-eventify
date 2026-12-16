@@ -1,0 +1,28 @@
+{
+    "name": "shanginn/eloquent-postgresql",
+    "description": "Extended Eloqunet PostgreSQL driver for Laravel (Pogoquent)",
+    "keywords": ["postgresql", "pgsql", "postgres", "database", "pogequent", "eloquent", "laravel", "types"],
+    "homepage": "https://github.com/shanginn/Pogoquent",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Shangin Nikolai",
+            "email": "shanginn@gmail.com",
+            "homepage": "http://shanginn.ru/"
+        }
+    ],
+    "require": {
+        "php": ">=7.0.0",
+        "illuminate/database": "^5.4",
+        "illuminate/support": "^5.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Shanginn\\Postgresql\\": "src/"
+        }
+    },
+    "minimum-stability": "dev",
+    "config": {
+        "preferred-install": "dist"
+    }
+}

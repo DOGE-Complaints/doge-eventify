@@ -9,8 +9,6 @@
 Homestead.json
 Homestead.yaml
 
-composer.json
-composer.lock
 .env
 .env.testing
 _ide_helper*
