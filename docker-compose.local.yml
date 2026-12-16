@@ -1,0 +1,53 @@
+# Local stack for phase 1. Secrets live in api/.env.local and .env.local (gitignored).
+# Usage: docker compose -f docker-compose.local.yml --env-file .env.local up -d --build
+name: doge-eventify
+
+services:
+  postgres:
+    image: postgres:9.6
+    environment:
+      POSTGRES_DB: eventify
+      POSTGRES_USER: eventify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}
+    ports:
+      - "55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventify -d eventify"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    env_file: ./api/.env.local
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      PORT: "8080"
+    ports:
+      - "58080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    # imagemin binaries in yarn.lock are x86-only; Railway is amd64 too
+    platform: linux/amd64
+    build:
+      context: ./frontend
+      args:
+        SITE_ORIGIN: http://localhost:53000
+    environment:
+      PORT: "53000"
+      API_PROXY_TARGET: http://api:8080
+      API_URL: http://localhost:53000/api
+      GEO_FORCE: tallinn
+    ports:
+      - "53000:53000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

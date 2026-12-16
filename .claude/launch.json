@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "eventify-frontend",
+      "url": "http://localhost:53000",
+      "port": 53000
+    },
+    {
+      "name": "eventify-api",
+      "url": "http://localhost:58080",
+      "port": 58080
+    }
+  ]
+}
