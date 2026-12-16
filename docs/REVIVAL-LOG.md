@@ -25,8 +25,11 @@ What was broken in the 2018 snapshot and how it was fixed. Newest last.
 | 13 | Migrations | All 203 migrations pass on Postgres 9.6: 69 tables, 7 views, PL/pgSQL functions, `calendar` 2000–2100. |
 | 14 | Empty reference tables (formats, tags, countries, cities) and only 4 trivial factories | `TallinnDemoSeeder` + `TallinnDemoData` + `DemoMediaSeeder`. Notes: `event_instance_views` INNER JOINs cover media and tags, so every event needs both; `affiches.id` is not auto-increment (`$incrementing = false`), ids set explicitly; observers send mail, so the seeder writes through the query builder. |
 | 15 | GeoIP fallback was St Petersburg; requests from Docker/private IPs opened the map near Narva | Fallback is Tallinn; `GEO_FORCE=tallinn` starts every visitor in Tallinn (public demo). GeoLite2 DB from 2018 ships inside the `geolite2` npm package. |
+| 16 | Railway: API build failed — `public/media` is not in git, `chown` in the Dockerfile failed; the root `.gitignore` also dropped `public/media/logo.png` (AN-23) | `mkdir -p public/media` in the Dockerfile; `.gitignore` keeps `logo.png`. Railway deploy details: [`audit/DEPLOY-LOG.md`](audit/DEPLOY-LOG.md). |
 
 ## Known quirks (not fixed, phase 1 keeps code as is)
+Structured, with IDs: [`audit/ANOMALIES.md`](audit/ANOMALIES.md) (AN-01 Week NaN, AN-02 +20%, AN-16 tags, AN-13 slow SSR), vulnerabilities in [`audit/VULNERABILITIES.md`](audit/VULNERABILITIES.md) (#1 = VUL-01), upgrades in [`audit/UPGRADES.md`](audit/UPGRADES.md).
+
 - Event page shows "Week NaN" for weekly events: the 2018 frontend expects `week_number`; `NULL` means "every week" in `get_repeats_for`.
 - Prices on cards include +20% (frontend adds VAT to the stored amount).
 - Event tags are random within the category, so some tag/title pairs look odd.
@@ -38,3 +41,4 @@ What was broken in the 2018 snapshot and how it was fixed. Newest last.
 - Cover images `/media/organisers/{id}/{media}/conversions/card-md.jpg` — `200 image/jpeg`.
 - Frontend `GET /` on `localhost:53000` — 200, SSR HTML with Tallinn events (map bounds around Tallinn), `/api/*` proxied.
 - Event page `/events/{id}-{slug}` — 200 with schedule, holiday breaks, price, rating.
+- Railway (`tallinn-demo`): all 69 table counts equal to local, `X-Total: 109` on both domains, cover image, event page, demo login — see [`audit/DEPLOY-LOG.md`](audit/DEPLOY-LOG.md).

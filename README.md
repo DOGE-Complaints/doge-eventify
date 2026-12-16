@@ -9,4 +9,12 @@ The code is a snapshot of commit `848ae95` (api) and `85cedb4` (frontend) dated 
 
 All data in this project is synthetic. Demo accounts use `@example.test` addresses.
 
+## Live demo (Railway)
+
+- Site: https://eventify-frontend-tallinn-demo.up.railway.app
+- API: https://eventify-api-tallinn-demo.up.railway.app/api/countries
+- Demo logins: [`docs/DEMO-ACCOUNTS.md`](docs/DEMO-ACCOUNTS.md) (test accounts only; data may be reset at any time)
+
+Audit logs (anomalies, vulnerabilities, upgrade needs, deploy log): [`docs/audit/INDEX.md`](docs/audit/INDEX.md).
+
 See `CLAUDE.md` for how to run, and `requirements/INDEX.md` for requirements.

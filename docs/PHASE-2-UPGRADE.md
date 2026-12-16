@@ -2,6 +2,8 @@
 
 Collected while reviving the 2018 snapshot. Proposed order at the end.
 
+> The structured, ID-linked list is now [`audit/UPGRADES.md`](audit/UPGRADES.md) (UPG-NN, linked to VUL/AN). This file stays as the narrative source.
+
 ## API (PHP 7.1 / Laravel 5.6)
 - **Laravel 5.6 → 11** is six major versions. Do it in steps with tests at each step (5.6 → 5.8 → 6 LTS → 8 → 10 → 11) or rewrite module by module; the API surface (routes in `routes/api.php`, ~200 endpoints) is the contract.
 - **shanginn packages** (`yalt` translations, `Pogoquent` Postgres types, `crudroller` CRUD controllers, `relaqs` filter syntax `(field:op:value)`) are unmaintained since 2019. Replace: translations → `spatie/laravel-translatable` or keep `*_lls` tables with own trait; Postgres types → native Laravel `geography`/`point` via `clickbar/laravel-magellan` or raw; relaqs filters → `spatie/laravel-query-builder` (keep the URL syntax with an adapter while the old frontend lives).
