@@ -11,7 +11,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | # | Document | What it answers | Status |
 |---|---|---|---|
 | 00 | [00-INDEX.md](00-INDEX.md) | map of the docs, glossary, writing rules | Draft |
-| 01 | `01-SYSTEM.md` | the whole system: components, boundaries, data ownership, key decisions, flows | Planned |
+| 01 | [01-SYSTEM.md](01-SYSTEM.md) | the whole system: components, boundaries, data ownership, key decisions, flows | Draft |
 | 02a | `02-data-model/DATA-MODEL.md` | the canonical model: entities, fields, relations, invariants, life cycles | Planned |
 | 02b | `02-data-model/HUB-SCHEMA.md` + `schema.sql` | the hub database in Supabase Postgres: every table, field, key, index and RLS policy | Planned |
 | 02c | `02-data-model/SEARCH.md` | vector search: what is embedded, hybrid ranking, languages, filters, reindexing | Planned |
@@ -51,7 +51,9 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 | **Provider** | A person or organisation that offers events or services. Has a verified DOGE identity. |
 | **Provider site** | The provider's WordPress site running eventify-me 2.0. It is the source of truth for the provider's offerings and the **only place where booking happens**. |
 | **Plugin** | eventify-me 2.0, the WordPress plugin on a provider site. |
-| **Hub** | doge-eventify: one service for many providers. It aggregates offerings, runs search and the showcase, and links visitors to provider sites. It never takes bookings. |
+| **Hub** | doge-eventify: one deployment for many providers. It aggregates offerings, runs search and the showcase, and links visitors to provider sites. It never takes bookings. There can be several hubs run by different operators; a plugin can publish to several of them. |
+| **Hub operator** | Whoever runs a hub deployment (DOGEstonia runs the first one). |
+| **Provider cabinet** | The provider's area in a hub: site keys, agents, profile, and a web form for offerings without a site. |
 | **Visitor** | Anyone who searches the hub. Needs no account to search. |
 | **Participant** | A visitor who signed in to the hub with a DOGE identity. Takes part in offerings and can leave reviews and build reputation. |
 | **Agent** | An AI client that reads or writes offerings through the hub's MCP server. It is not a separate kind of user: it acts on behalf of a provider with a delegated agent token. |
@@ -62,7 +64,7 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 
 | Term | Meaning |
 |---|---|
-| **Source** (`source`) | Where an offering came from: `plugin` or `mcp`. |
+| **Source** (`source`) | Where an offering came from and the only way it can be changed: `plugin`, `mcp` or `hub` (the provider cabinet's web form). |
 | **Booking mode** (`booking_mode`) | How a visitor books: `site` (link to the provider site), `external_link` (a link given by the provider), `none` (information only). Offerings without a provider site never get `site`. |
 | **Publication state** | Whether an offering is visible in the hub (for example draft, published, unpublished, removed). Unpublish and delete are different events. |
 | **Moderation state** | Review status of an offering, mainly for offerings created by agents. |
@@ -84,7 +86,7 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 | **Profile snapshot** | The copy of portable-profile data the hub keeps, with its source and date. |
 | **Local user** | The hub's own user record, created from a DOGE identity and linked to it by the identity subject (`sub`). |
 | **Role** | What a local user may do in the hub: `anonymous` (not signed in), `participant`, `provider`, `moderator`, `admin`. A user can hold several roles (a provider is also a participant). Assigned by the hub. |
-| **Site key** | A credential issued by doge-identity to one provider site so its plugin can push to the hub. |
+| **Site key** | A credential issued by doge-identity to one provider site for one hub, so the plugin can push to that hub. A site has one key per hub. |
 | **Agent token** | An OAuth token that a provider delegates to an agent: it carries the provider's identity, a narrower set of scopes and the agent's client id. Rights come from the provider's role cut down by the scopes; the client id marks what the agent did (audit, moderation). |
 | **Scope** | A permission written into a token (for example read offerings, write offerings). For agents scopes narrow what the provider's role allows; they never add rights. |
 
