@@ -412,11 +412,11 @@ Thresholds are part of the node policy.
 
 | Entity | Fields | Meaning |
 |---|---|---|
-| **SourceRef** (embedded in every canon record) | `source` enum(plugin, mcp, hub), `site_id` (plugin only), `external_id`, `record_version`, `contract_version`, `submitted_via_client_id` (MCP), `received_at` | where a record came from; the only way to change it (D-05) |
+| **SourceRef** (embedded in every canon record) | `source` enum(plugin, mcp, hub), `source_party_id` (the party the source writes for: the site's party, the delegating party or the member's party), `site_id` (plugin only), `external_id`, `record_version`, `contract_version`, `submitted_via_client_id` (MCP), `received_at` | where a record came from; the only way to change it (D-05) |
 | **Site** | `id`, `party_id`, `base_url`, `plugin_version`, `contract_versions` list, `status`, `last_push_at`, `last_reconciled_at` | a provider site connected to this hub |
 | **HubConnection** | `site_id`, `site_key_id` (issued by doge-identity), `status` enum(active, revoked) | one site key per site per hub (D-10) |
 
-Invariant: (`source`, `site_id`, `external_id`) is unique per entity type; an update with a lower or equal `record_version` is ignored.
+Invariant: (`source`, `source_party_id`, `site_id`, `external_id`) is unique per entity type; an update with a lower or equal `record_version` is ignored.
 
 ## 9. Governance (hub only)
 
