@@ -171,7 +171,7 @@ The person's offerings belong to their party, not to the person, and stay under 
 
 ## 8. Search layer
 
-The schema `search` holds **derived data only**: the application rebuilds it from the other schemas after every accepted write, and it can be rebuilt from scratch at any time. Ranking, query parsing and model choice are in `SEARCH.md`; this section covers the tables.
+The schema `search` holds **derived data only**: the application rebuilds it from the other schemas after every accepted write, and it can be rebuilt from scratch at any time. Ranking, query parsing and model choice are in [SEARCH.md](SEARCH.md); this section covers the tables.
 
 ```mermaid
 flowchart LR
@@ -200,7 +200,7 @@ Physical choices:
 
 - **`halfvec(1024)`**: half-precision storage, half the size of `vector`. The dimension is fixed by the column; `embedding_model.dimensions` is checked to equal it. A model with another dimension means a new migration and a re-embed. There is no data yet, so no more is built now.
 - **Filtered queries compute exact distances** on the candidate rows that pass the filters (hundreds at hub scale), so no result is lost to approximate search. The HNSW index serves only queries without filters ("similar to this").
-- **Text search configuration.** `tsv` is built by the application with the configuration of the row's language: `russian` and `english` stemmers. Postgres 17 has no Estonian configuration (checked: `pg_ts_config` in Supabase Postgres 17.6), so Estonian uses `simple` + `unaccent`; trigrams and the vector path compensate for the missing stemming. Options for Estonian morphology are in `SEARCH.md`.
+- **Text search configuration.** `tsv` is built by the application with the configuration of the row's language: `russian` and `english` stemmers. Postgres 17 has no Estonian configuration (checked: `pg_ts_config` in Supabase Postgres 17.6), so Estonian text is lemmatised by the application (EstNLTK) and indexed with `simple` + `unaccent` ([SEARCH.md §4.2](SEARCH.md#42-language-normalisation)).
 - pgvector ≥ 0.7 is needed for `halfvec`; the Supabase image used for the check has 0.8.0, PostGIS 3.3.7.
 
 ## 9. Migrations and regeneration
@@ -222,7 +222,6 @@ python3 -I tools/generate.py /tmp/hub-schema.json HUB-SCHEMA.md
 |---|---|
 | Application connects as the owner role; dedicated role defined in `05-AUTH.md` | Assumption |
 | `pg_cron` available for the daily purge | Assumption |
-| Estonian morphology for lexical search (no built-in configuration) | `SEARCH.md` |
 | The hub's Supabase project runs Postgres 17 with pgvector ≥ 0.7 | Assumption (checked on the local image only) |
 | Supabase Storage bucket and its policies for media | `05-AUTH.md` |
 | Idempotency keys and push receipts for the bridge | `04-PLUGIN-HUB-BRIDGE.md` (may add a table in `sync`) |
