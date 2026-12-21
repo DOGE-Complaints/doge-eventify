@@ -13,7 +13,7 @@ Drift between the plugin and the hub is the most vulnerable point of the system,
 |---|---|
 | Offerings, instances, slot types, hosts, places as data, availability, tombstones, manifests, receipts, search filters | Parties and their members: created in the hub through the DOGE passport sign-in (`05-AUTH.md`) |
 | Value formats, version rules, write semantics, error codes | Transport, endpoints, authentication, rate limits (`REST.md`, `MCP.md`) |
-| The format of a manifest | When and how reconciliation runs, and what happens on drift (`04-PLUGIN-HUB-BRIDGE.md`) |
+| The format of a manifest | When and how reconciliation runs, and what happens on drift ([04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md)) |
 
 ## 2. Decisions
 
@@ -148,7 +148,7 @@ Allowed: paragraphs, line breaks, **bold**, *italic*, bullet and numbered lists 
 
 ### 7.2 References
 - References use the source's `external_id`: instance → offering, slot type, hosts; offering → slot types; price scope → slot type or instance; slot type → hosts.
-- A reference to a resource the hub has not received yet gives `pending_reference`. The document is stored and linked as soon as the resource arrives; until then it is not visible. How long a reference may stay pending is set in `04-PLUGIN-HUB-BRIDGE.md`.
+- A reference to a resource the hub has not received yet gives `pending_reference`. The document is stored and linked as soon as the resource arrives; until then it is not visible. It stays hidden 72 hours, then the source gets `reference_expired`; it is dropped after 30 days ([04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §6).
 - Hosts must belong to the source's party; a host of another party gives `HOST_NOT_IN_PARTY`.
 
 ### 7.3 Tombstones and manifests
@@ -156,7 +156,7 @@ Allowed: paragraphs, line breaks, **bold**, *italic*, bullet and numbered lists 
 - Removing an offering removes its instances; cancelling an instance (`status = cancelled`) keeps it visible as cancelled.
 - A **manifest** lists, per resource type, every `external_id` the source holds, with its `record_version` and the `sha256` of the last document sent. The hub compares only after all pages of one `generated_at` have arrived.
 - **Hash:** sha256 of the UTF-8 bytes of the document serialised with keys sorted, no insignificant whitespace and no escaping of non-ASCII characters. Because the canon contains only integer numbers, this equals RFC 8785 (JSON Canonicalization Scheme). For instances the hash covers the instance object, not the batch. Reference implementations must give identical bytes: the hub (Elixir) sorts map keys recursively before encoding (Elixir maps do not guarantee key order); the repository check uses `json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`. A shared example with its expected hash belongs to the examples (to be added with the hub code).
-- A resource missing from a manifest is **not deleted**; it is reported as drift. What follows is defined in `04-PLUGIN-HUB-BRIDGE.md`.
+- A resource missing from a manifest is **not deleted**; it is reported as drift. What follows is defined in [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §7.
 
 ## 8. Receipts
 
@@ -562,6 +562,6 @@ A search request (SEARCH.md §5.2). Produced by query parsing in the web front e
 |---|---|
 | Provider addresses: the canon sends the full address as DATA-MODEL requires, although search needs only the point and `public_area`. Sending less would reduce the personal data the hub holds | Open: a change to DATA-MODEL and HUB-SCHEMA if accepted |
 | Transport, request size limits, idempotency keys | `REST.md`, `MCP.md` |
-| How long a reference may stay pending; reconciliation schedule; what happens on drift | `04-PLUGIN-HUB-BRIDGE.md` |
+| How long a reference may stay pending; reconciliation schedule; what happens on drift | Done: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §5–§7 |
 | Credentials behind §4 | `05-AUTH.md` |
 | The first version of the DOGE vocabulary (term id format `^[a-z0-9][a-z0-9._-]{0,63}$`) | Assumption, drafted with the hub (DATA-MODEL §7) |

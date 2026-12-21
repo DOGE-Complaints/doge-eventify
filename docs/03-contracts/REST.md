@@ -11,7 +11,7 @@ The machine API of one hub: provider plugins send their data and follow what hap
 |---|---|
 | Endpoints, limits, idempotency, change feed, self-check, public views, errors, rate limits | Document formats and receipts: `CANON.md` |
 | Which token each endpoint needs (scopes) | How tokens are issued, site keys, users, the DOGE passport gate: `05-AUTH.md` |
-| The REST side of reconciliation | What drift means and how it is repaired: `04-PLUGIN-HUB-BRIDGE.md` |
+| The REST side of reconciliation | What drift means and how it is repaired: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) |
 | | Agents: `MCP.md`; federation endpoints between hubs: `07-FEDERATION.md` |
 
 ## 2. Decisions
@@ -132,7 +132,7 @@ The answer is `200` with the receipt whenever the request itself was valid, even
 | `decision` | admission, moderation, media review, tag resolution, duplicate, venue match decided on a stored version | the decision as in a receipt (`decision_id`, type, outcome, reasons, details) |
 | `state_changed` | a record becomes visible, hidden, removed, or returns to review (new policy, significant change) | `{from, to, reason}` with the status values of §7 |
 | `reference_resolved` | a pending reference arrived | `{references}` |
-| `reference_expired` | a reference stayed pending too long (limit in `04-PLUGIN-HUB-BRIDGE.md`) | `{references}` |
+| `reference_expired` | a reference stayed pending too long (72 hours, [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §6) | `{references}` |
 | `media_result` | an image was stored or rejected | `{url, outcome, code}` |
 | `venue_link` | a place was matched, a link was confirmed, rejected or revoked | `{venue_id, state, confirmed_by_venue}`; after `active` the plugin may send `venue_id` |
 | `drift_report` | a manifest was compared (§8) | `{resource_type, generated_at, missing_in_hub, missing_in_source, version_mismatch, hash_mismatch}` (lists of `external_id`) |
@@ -149,7 +149,7 @@ A plugin compares this list with its own records: a different version or hash me
 ## 8. Reconciliation over REST
 1. The plugin sends a manifest per resource type through `POST /ingest`, in pages of at most 5 000 entries; all pages share `generated_at`.
 2. When all pages have arrived (`sync.manifest_page`), the hub compares them with what it holds and writes one `drift_report` to the feed.
-3. The plugin re-sends what is `missing_in_hub` or mismatched. For `missing_in_source` the hub does **not** delete anything (CANON C-05); what follows is defined in `04-PLUGIN-HUB-BRIDGE.md`.
+3. The plugin re-sends what is `missing_in_hub` or mismatched. For `missing_in_source` the hub does **not** delete anything (CANON C-05); after two reports at least 24 hours apart the record is hidden until the plugin sends a tombstone or the record ([04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §7).
 
 ## 9. Hub metadata
 `GET /api/v1/meta` (public) returns:
@@ -243,7 +243,7 @@ The bundle step exists because file-based tools cannot follow the canon's URN `$
 | Item | Status |
 |---|---|
 | Token issuance with the site key, audience and lifetime; the DOGE passport gate for hub users | `05-AUTH.md` |
-| How long a reference may stay pending; what follows a drift report | `04-PLUGIN-HUB-BRIDGE.md` |
+| How long a reference may stay pending; what follows a drift report | Done: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §6–§7 |
 | Federation endpoints (node manifest, cross-hub requests) | `07-FEDERATION.md` |
 | Limits of 88 documents and 8 880 000 bytes fit typical plugin batches | Assumption, checked with the plugin |
 | Public search without sign-in is open to scraping; rate limits are the only defence in v1 | `06-RISK-REGISTER.md` |

@@ -205,17 +205,39 @@ create table sync.site (
   plugin_version     text,
   contract_versions  text[] not null default '{}',
   status             text not null default 'active' check (status in ('active', 'suspended', 'disconnected')),
+  verification_method text not null check (verification_method in ('well_known', 'dns_txt')),
+  verified_at        timestamptz not null,       -- domain control proven (04-PLUGIN-HUB-BRIDGE.md §3)
+  disconnected_at    timestamptz,                -- records hidden; removed 30 days later unless reconnected
   last_push_at       timestamptz,
   last_reconciled_at timestamptz,
   created_at         timestamptz not null default now(),
-  updated_at         timestamptz not null default now()
+  updated_at         timestamptz not null default now(),
+  check ((status = 'disconnected') = (disconnected_at is not null))
 );
 create index site_party_idx on sync.site (party_id);
+
+-- Proof of domain control while a site connects or changes its address (04-PLUGIN-HUB-BRIDGE.md §3).
+-- The challenge itself is shown once; only its hash is kept.
+create table sync.site_verification (
+  id               uuid primary key,
+  party_id         uuid not null references party.party (id) on delete cascade,
+  site_id          uuid references sync.site (id) on delete cascade,  -- set when an existing site changes its address
+  base_url         text not null check (base_url ~ '^https://'),
+  method           text not null check (method in ('well_known', 'dns_txt')),
+  challenge_sha256 text not null check (challenge_sha256 ~ '^[0-9a-f]{64}$'),
+  created_by       uuid references party.local_user (id) on delete set null,
+  created_at       timestamptz not null default now(),
+  expires_at       timestamptz not null,
+  verified_at      timestamptz,
+  check (expires_at > created_at)
+);
+create index site_verification_party_idx on sync.site_verification (party_id);
 
 create table sync.hub_connection (
   id          uuid primary key,
   site_id     uuid not null references sync.site (id) on delete cascade,
   site_key_id text not null unique,             -- key id issued by doge-identity; never the key itself
+  mode        text not null default 'live' check (mode in ('live', 'sandbox')),  -- sandbox: checked, never shown
   status      text not null default 'active' check (status in ('active', 'revoked')),
   created_at  timestamptz not null default now(),
   revoked_at  timestamptz,
@@ -258,6 +280,40 @@ create table sync.feed_event (
 create index feed_event_site_idx on sync.feed_event (site_id, id) where site_id is not null;
 create index feed_event_party_idx on sync.feed_event (party_id, id);
 create index feed_event_created_idx on sync.feed_event (created_at);
+
+-- Documents waiting for a referenced resource (CANON.md §7, 04-PLUGIN-HUB-BRIDGE.md §6).
+-- After 72 hours the source gets reference_expired; after 30 days the document is dropped.
+create table sync.pending_document (
+  id               uuid primary key,
+  source           text not null check (source in ('plugin', 'mcp', 'hub')),
+  source_party_id  uuid not null references party.party (id) on delete cascade,
+  site_id          uuid references sync.site (id) on delete cascade,
+  resource_type    text not null check (resource_type in ('offering', 'instance', 'slot_type', 'host')),
+  external_id      text not null,
+  record_version   bigint not null check (record_version >= 1),
+  document         jsonb not null check (jsonb_typeof(document) = 'object'),
+  missing          jsonb not null check (jsonb_typeof(missing) = 'array'),  -- [{resource_type, external_id}]
+  received_at      timestamptz not null default now(),
+  expired_notified_at timestamptz,
+  drop_at          timestamptz not null,
+  check ((source = 'plugin') = (site_id is not null))
+);
+create unique index pending_document_uq on sync.pending_document (source, source_party_id, coalesce(site_id, '00000000-0000-0000-0000-000000000000'::uuid), resource_type, external_id);
+create index pending_document_drop_idx on sync.pending_document (drop_at);
+
+-- Records the source's manifests no longer list (missing_in_source, 04-PLUGIN-HUB-BRIDGE.md §7).
+-- Hidden after two reports at least 24 hours apart; the row goes when the record is sent again or removed.
+create table sync.source_drift (
+  site_id          uuid not null references sync.site (id) on delete cascade,
+  resource_type    text not null check (resource_type in ('offering', 'instance', 'slot_type', 'host')),
+  external_id      text not null,
+  first_missing_at timestamptz not null,
+  last_missing_at  timestamptz not null,
+  reports          integer not null default 1 check (reports >= 1),
+  hidden_at        timestamptz,
+  primary key (site_id, resource_type, external_id),
+  check (last_missing_at >= first_missing_at)
+);
 
 -- Pages of a manifest until all pages of one snapshot have arrived (CANON.md §7.3).
 create table sync.manifest_page (
@@ -994,6 +1050,13 @@ begin
 
   delete from sync.manifest_page where received_at < now() - interval '7 days';
   get diagnostics n = row_count; target := 'sync.manifest_page'; deleted := n; return next;
+
+  delete from sync.site_verification where verified_at is null and expires_at < now() - interval '7 days';
+  get diagnostics n = row_count; target := 'sync.site_verification'; deleted := n; return next;
+
+  -- backstop: the application drops these at drop_at and sends a feed event first
+  delete from sync.pending_document where drop_at < now() - interval '1 day';
+  get diagnostics n = row_count; target := 'sync.pending_document'; deleted := n; return next;
 
   -- decisions first: they reference versions
   delete from governance.decision d
