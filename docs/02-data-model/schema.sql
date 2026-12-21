@@ -223,6 +223,44 @@ create table sync.hub_connection (
 );
 create unique index hub_connection_active_uq on sync.hub_connection (site_id) where status = 'active';
 
+-- Repeated ingest requests (REST.md §5.3): same key and body within 24 hours returns the stored receipt.
+create table sync.ingest_request (
+  site_id         uuid not null references sync.site (id) on delete cascade,
+  idempotency_key text not null check (length(idempotency_key) between 16 and 128),
+  request_sha256  text not null check (request_sha256 ~ '^[0-9a-f]{64}$'),
+  receipt         jsonb not null,
+  created_at      timestamptz not null default now(),
+  primary key (site_id, idempotency_key)
+);
+create index ingest_request_created_idx on sync.ingest_request (created_at);
+
+-- Change feed of a site (REST.md §6): decisions, state changes, drift reports. Cursor = id.
+create table sync.feed_event (
+  id            bigint generated always as identity primary key,
+  site_id       uuid not null references sync.site (id) on delete cascade,
+  event_type    text not null check (event_type in ('decision', 'state_changed', 'reference_resolved', 'reference_expired',
+                                                    'media_result', 'venue_link', 'drift_report', 'contract_notice')),
+  resource_type text check (resource_type in ('offering', 'instance', 'slot_type', 'host')),
+  external_id   text,
+  payload       jsonb not null,
+  created_at    timestamptz not null default now()
+);
+create index feed_event_site_idx on sync.feed_event (site_id, id);
+create index feed_event_created_idx on sync.feed_event (created_at);
+
+-- Pages of a manifest until all pages of one snapshot have arrived (CANON.md §7.3).
+create table sync.manifest_page (
+  site_id       uuid not null references sync.site (id) on delete cascade,
+  resource_type text not null check (resource_type in ('offering', 'instance', 'slot_type', 'host')),
+  generated_at  timestamptz not null,
+  page_index    integer not null check (page_index >= 1),
+  page_count    integer not null check (page_count >= 1),
+  entries       jsonb not null check (jsonb_typeof(entries) = 'array'),
+  received_at   timestamptz not null default now(),
+  primary key (site_id, resource_type, generated_at, page_index),
+  check (page_index <= page_count)
+);
+
 -- ---------------------------------------------------------------------------
 -- Source reference: the same column block in every canon table.
 --   source                   plugin | mcp | hub
@@ -936,6 +974,15 @@ begin
 
   delete from search.query_embedding_cache where created_at < now() - interval '90 days';
   get diagnostics n = row_count; target := 'search.query_embedding_cache'; deleted := n; return next;
+
+  delete from sync.ingest_request where created_at < now() - interval '24 hours';
+  get diagnostics n = row_count; target := 'sync.ingest_request'; deleted := n; return next;
+
+  delete from sync.feed_event where created_at < now() - interval '30 days';
+  get diagnostics n = row_count; target := 'sync.feed_event'; deleted := n; return next;
+
+  delete from sync.manifest_page where received_at < now() - interval '7 days';
+  get diagnostics n = row_count; target := 'sync.manifest_page'; deleted := n; return next;
 
   -- decisions first: they reference versions
   delete from governance.decision d

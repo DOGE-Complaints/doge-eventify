@@ -1,0 +1,808 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: doge-eventify hub API
+  version: 1.0.0
+  summary: "Machine API of one hub: ingest from provider plugins, change feed, own records, public search and cards."
+  description: |
+    Explained in REST.md. Canon documents are defined in contracts/canon/v1 and referenced here, never copied.
+    The web front end of the hub (Phoenix LiveView) does not use this API.
+servers:
+  - url: https://hub.example.test/api/v1
+    description: Example hub. Every operator runs its own hub at its own address.
+tags:
+  - name: hub
+    description: About this hub
+  - name: ingest
+    description: Plugin → hub writes (site token)
+  - name: sync
+    description: What happened to the plugin's records (site token)
+  - name: public
+    description: Search and public cards, no sign-in
+
+paths:
+  /meta:
+    get:
+      tags: [hub]
+      operationId: getMeta
+      summary: Versions, limits and policy of this hub
+      security: []
+      responses:
+        "200":
+          description: Hub metadata
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meta" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ingest:
+    post:
+      tags: [ingest]
+      operationId: ingest
+      summary: Send a batch of canon documents
+      description: |
+        Up to 88 documents and 8 880 000 bytes per request. Documents are applied in dependency order
+        (host, slot_type, offering, instance_batch, availability, tombstone, manifest), each resource
+        on its own; the receipt has one result per resource. The answer is 200 even when some resources
+        are rejected; request-level problems use problem+json.
+      security:
+        - doge_identity: [canon:write]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/PluginVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IngestRequest" }
+      responses:
+        "200":
+          description: Receipt with one result per resource
+          headers:
+            Idempotent-Replayed: { $ref: "#/components/headers/IdempotentReplayed" }
+          content:
+            application/json:
+              schema: { $ref: "../../contracts/canon/v1/receipt.schema.json" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/IdempotencyConflict" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "422": { $ref: "#/components/responses/TooManyDocuments" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /feed:
+    get:
+      tags: [sync]
+      operationId: getFeed
+      summary: Changes concerning this site's records since a cursor
+      description: |
+        Decisions, state changes, resolved or expired references, media results, venue links, drift reports,
+        contract notices. Events are kept 30 days; an older cursor answers 410 and the plugin reconciles.
+      security:
+        - doge_identity: [canon:read_own]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        "200":
+          description: A page of feed events, oldest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "410": { $ref: "#/components/responses/CursorExpired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /records:
+    get:
+      tags: [sync]
+      operationId: listRecords
+      summary: What the hub holds from this site, for self-check
+      security:
+        - doge_identity: [canon:read_own]
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/ResourceType" }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/RecordStatus" }
+        - name: changed_since
+          in: query
+          schema: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        - $ref: "#/components/parameters/Cursor"
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 500 }
+      responses:
+        "200":
+          description: A page of record states
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecordPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "410": { $ref: "#/components/responses/CursorExpired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /records/{type}/{external_id}:
+    get:
+      tags: [sync]
+      operationId: getRecord
+      summary: State of one record of this site, with its latest decisions
+      security:
+        - doge_identity: [canon:read_own]
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/ResourceType" }
+        - name: external_id
+          in: path
+          required: true
+          schema: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/external_id" }
+      responses:
+        "200":
+          description: Record state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecordDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /search:
+    post:
+      tags: [public]
+      operationId: search
+      summary: Search visible offerings
+      description: Ranking as in SEARCH.md. Callers send structured filters; no AI parsing on this endpoint.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../../contracts/canon/v1/search_filters.schema.json" }
+      responses:
+        "200":
+          description: A page of results
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "410": { $ref: "#/components/responses/CursorExpired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /offerings/{id}:
+    get:
+      tags: [public]
+      operationId: getOffering
+      summary: Public card of an offering
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/HubId"
+      responses:
+        "200":
+          description: Offering
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfferingDetail" }
+        "301":
+          description: A duplicate; Location points to the canonical offering.
+          headers:
+            Location: { schema: { type: string } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "410": { $ref: "#/components/responses/Removed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /offerings/{id}/instances:
+    get:
+      tags: [public]
+      operationId: listOfferingInstances
+      summary: Upcoming instances of an offering
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/HubId"
+        - name: from
+          in: query
+          schema: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        - name: to
+          in: query
+          schema: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of instances, earliest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                additionalProperties: false
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/InstanceView" } }
+                  next_cursor: { type: string }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /venues/{id}:
+    get:
+      tags: [public]
+      operationId: getVenue
+      summary: Public profile of a venue
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/HubId"
+      responses:
+        "200":
+          description: Venue
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VenueView" }
+        "301":
+          description: A merged venue; Location points to the canonical venue.
+          headers:
+            Location: { schema: { type: string } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /hosts/{id}:
+    get:
+      tags: [public]
+      operationId: getHost
+      summary: Public profile of a host
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/HubId"
+      responses:
+        "200":
+          description: Host
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HostView" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /parties/{id}:
+    get:
+      tags: [public]
+      operationId: getParty
+      summary: Public profile of a provider or venue operator
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/HubId"
+      responses:
+        "200":
+          description: Party
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartyView" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /terms:
+    get:
+      tags: [public]
+      operationId: listTerms
+      summary: The DOGE vocabulary as this hub holds it
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - name: status
+          in: query
+          schema: { enum: [active, deprecated] }
+      responses:
+        "200":
+          description: A page of terms
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vocabulary_version, items]
+                additionalProperties: false
+                properties:
+                  vocabulary_version: { type: string }
+                  items: { type: array, items: { $ref: "#/components/schemas/TermView" } }
+                  next_cursor: { type: string }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+components:
+  securitySchemes:
+    doge_identity:
+      type: oauth2
+      description: |
+        Access tokens issued by doge-identity (05-AUTH.md). A plugin obtains a token with the client credentials
+        of its site key for this hub; the token names the site and the hub (aud). The URL below is an example.
+      flows:
+        clientCredentials:
+          tokenUrl: https://identity.example.test/oauth/token
+          scopes:
+            canon:write: Send canon documents for this site's party
+            canon:read_own: Read the feed and the records of this site
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Random key, 16–128 characters. The same key with the same body within 24 hours returns the stored receipt.
+      schema: { type: string, minLength: 16, maxLength: 128, pattern: "^[A-Za-z0-9_\\-]+$" }
+    PluginVersion:
+      name: Eventify-Plugin-Version
+      in: header
+      required: false
+      description: Version of the plugin, stored in sync.site.plugin_version.
+      schema: { type: string, maxLength: 40 }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from the previous page.
+      schema: { type: string, maxLength: 500 }
+    HubId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+
+  headers:
+    CacheControl:
+      schema: { type: string }
+    ETag:
+      schema: { type: string }
+    IdempotentReplayed:
+      description: "true when the receipt is a stored answer to an earlier request with the same key."
+      schema: { type: string, enum: ["true"] }
+    RetryAfter:
+      description: Seconds to wait.
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    BadRequest:
+      description: Not JSON, wrong top-level shape or invalid parameters
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    Unauthorized:
+      description: Missing, expired or invalid token
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    Forbidden:
+      description: Token without the needed scope, or the site or its hub connection is suspended or revoked
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    NotFound:
+      description: No such resource, or not visible in this hub
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    Removed:
+      description: The offering was removed
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    IdempotencyConflict:
+      description: The Idempotency-Key was used with a different body
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    PayloadTooLarge:
+      description: Body over 8 880 000 bytes
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    UnsupportedMediaType:
+      description: Content-Type is not application/json
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    TooManyDocuments:
+      description: More than 88 documents, or none
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    CursorExpired:
+      description: The cursor is older than the data kept
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    RateLimited:
+      description: Rate limit reached
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    Unavailable:
+      description: The hub is in maintenance or overloaded
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+
+  schemas:
+    Problem:
+      description: RFC 9457 problem details.
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          description: "urn:doge:problem:<code>, see REST.md §8."
+          type: string
+          pattern: "^urn:doge:problem:[a-z0-9\\-]+$"
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        instance: { type: string }
+        request_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+
+    ResourceType:
+      enum: [offering, instance, slot_type, host]
+
+    RecordStatus:
+      description: accepted and visible; accepted but not shown (hidden); waiting for references; in review; rejected; removed.
+      enum: [visible, hidden, pending_reference, in_review, rejected, removed]
+
+    IngestRequest:
+      type: object
+      required: [documents]
+      additionalProperties: false
+      properties:
+        documents:
+          type: array
+          minItems: 1
+          maxItems: 88
+          items:
+            oneOf:
+              - $ref: "../../contracts/canon/v1/offering.schema.json"
+              - $ref: "../../contracts/canon/v1/instance_batch.schema.json"
+              - $ref: "../../contracts/canon/v1/slot_type.schema.json"
+              - $ref: "../../contracts/canon/v1/host.schema.json"
+              - $ref: "../../contracts/canon/v1/availability.schema.json"
+              - $ref: "../../contracts/canon/v1/tombstone.schema.json"
+              - $ref: "../../contracts/canon/v1/manifest.schema.json"
+
+    Meta:
+      type: object
+      required: [hub, api_versions, canon_versions, limits, policy, vocabulary_version, auth]
+      additionalProperties: false
+      properties:
+        hub:
+          type: object
+          required: [id, name, base_url]
+          additionalProperties: false
+          properties:
+            id: { description: "Node id (DID) as in the node manifest (07-FEDERATION.md).", type: string }
+            name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+            base_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+            release: { description: "Software release and build hash of the running hub.", type: object, properties: { version: { type: string }, build_sha256: { type: string, pattern: "^[0-9a-f]{64}$" } } }
+            registry_status: { enum: [unlisted, listed, suspended, revoked] }
+        api_versions: { type: array, items: { type: string, pattern: "^v[0-9]+$" } }
+        canon_versions:
+          description: Canon versions this hub accepts, with the end of support for a previous major.
+          type: array
+          items:
+            type: object
+            required: [version]
+            additionalProperties: false
+            properties:
+              version: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/contract_version" }
+              supported_until: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        limits:
+          type: object
+          required: [ingest_max_documents, ingest_max_bytes, ingest_requests_per_minute, search_requests_per_minute]
+          additionalProperties: false
+          properties:
+            ingest_max_documents: { type: integer }
+            ingest_max_bytes: { type: integer }
+            ingest_requests_per_minute: { type: integer }
+            search_requests_per_minute: { type: integer }
+            feed_retention_days: { type: integer }
+            idempotency_hours: { type: integer }
+        policy:
+          type: object
+          required: [policy_version_id, files_hash, effective_from]
+          additionalProperties: false
+          properties:
+            policy_version_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+            files_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+            effective_from: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+            summary_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        vocabulary_version: { type: string }
+        auth:
+          type: object
+          required: [issuer]
+          additionalProperties: false
+          properties:
+            issuer: { description: "doge-identity issuer this hub trusts.", $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+            scopes: { type: array, items: { type: string } }
+
+    FeedEvent:
+      type: object
+      required: [cursor, event_type, created_at, payload]
+      additionalProperties: false
+      properties:
+        cursor: { description: "Cursor that continues after this event.", type: string }
+        event_type: { enum: [decision, state_changed, reference_resolved, reference_expired, media_result, venue_link, drift_report, contract_notice] }
+        resource_type: { $ref: "#/components/schemas/ResourceType" }
+        external_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/external_id" }
+        created_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        payload:
+          description: Depends on event_type (REST.md §6.2).
+          type: object
+
+    FeedPage:
+      type: object
+      required: [items, next_cursor]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/FeedEvent" } }
+        next_cursor: { description: "Pass back to continue; equals the request cursor when there is nothing new.", type: string }
+
+    RecordState:
+      type: object
+      required: [resource_type, external_id, hub_id, record_version, sha256, status, updated_at]
+      additionalProperties: false
+      properties:
+        resource_type: { $ref: "#/components/schemas/ResourceType" }
+        external_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/external_id" }
+        hub_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        record_version: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/record_version" }
+        sha256: { description: "Hash of the canonical form of the stored document (CANON.md §7.3).", type: string, pattern: "^[0-9a-f]{64}$" }
+        status: { $ref: "#/components/schemas/RecordStatus" }
+        updated_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+
+    RecordPage:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/RecordState" } }
+        next_cursor: { type: string }
+
+    RecordDetail:
+      allOf:
+        - $ref: "#/components/schemas/RecordState"
+      unevaluatedProperties: false
+      properties:
+        pending_references:
+          type: array
+          items:
+            type: object
+            required: [resource_type, external_id]
+            properties:
+              resource_type: { $ref: "#/components/schemas/ResourceType" }
+              external_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/external_id" }
+        decisions:
+          description: Latest decisions on the stored version, same shape as in a receipt.
+          type: array
+          items: { type: object }
+        public_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+
+    LocationView:
+      description: Location as the public sees it. A provider address shows only its public area, never a street or a point.
+      oneOf:
+        - type: object
+          required: [type, venue]
+          additionalProperties: false
+          properties:
+            type: { const: venue }
+            venue:
+              type: object
+              required: [id, name, address, geo]
+              additionalProperties: false
+              properties:
+                id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+                name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+                address: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/address" }
+                geo: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/geo" }
+                room: { type: string }
+                confirmed_by_venue: { type: boolean }
+        - type: object
+          required: [type, public_area]
+          additionalProperties: false
+          properties:
+            type: { const: provider_address }
+            public_area: { type: string }
+        - type: object
+          required: [type]
+          additionalProperties: false
+          properties:
+            type: { const: online }
+            platform: { type: string }
+        - type: object
+          required: [type, service_area]
+          additionalProperties: false
+          properties:
+            type: { const: client_location }
+            service_area: { type: string }
+
+    InstanceView:
+      type: object
+      required: [id, starts_at, ends_at, timezone, location, status, availability]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        starts_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        ends_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        timezone: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/timezone" }
+        location: { $ref: "#/components/schemas/LocationView" }
+        hosts:
+          type: array
+          items:
+            type: object
+            required: [id, display_name, is_lead]
+            additionalProperties: false
+            properties:
+              id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+              display_name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+              is_lead: { type: boolean }
+        slot_type_name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        status: { enum: [scheduled, cancelled] }
+        availability:
+          type: object
+          required: [state]
+          additionalProperties: false
+          properties:
+            state: { enum: [available, few_left, full, unknown] }
+            free_places: { type: integer, minimum: 0 }
+            as_of: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+            note: { description: "Always: exact availability on the provider site.", type: string }
+        booking_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+
+    PriceView:
+      description: An active price option as shown publicly; forks keep their parent id.
+      type: object
+      required: [id, name, price_type, unit, vat_included, audience_category, is_primary]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        parent_id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        fork_type: { enum: [variant, modifier, addon] }
+        name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        price_type: { enum: [single, package, subscription, pay_what_you_want, free, deposit] }
+        unit: { enum: [per_person, per_session, per_group, per_hour, per_course] }
+        amount_type: { enum: [fixed, range, from] }
+        amount: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/amount" }
+        amount_max: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/amount" }
+        currency: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/currency" }
+        vat_included: { type: boolean }
+        modifier: { type: object }
+        audience_category: { enum: [adult, child, student, senior, family, member, any] }
+        audience_condition: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        sessions_included: { type: integer }
+        period: { type: object }
+        valid_until: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        status: { enum: [active, paused, sold_out] }
+        comment: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        is_primary: { type: boolean }
+
+    PartyRef:
+      type: object
+      required: [id, display_name]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        display_name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+
+    OfferingCard:
+      description: What a search result or a list shows.
+      type: object
+      required: [id, kind, title, original_language, ownership_status, organiser, price_summary, url]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        kind: { enum: [event, service] }
+        title: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        summary: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        original_language: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/language" }
+        spoken_languages: { type: array, items: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/language" } }
+        ownership_status: { description: "community entries show the organiser's name and an invitation to claim.", enum: [official, community] }
+        organiser:
+          oneOf:
+            - $ref: "#/components/schemas/PartyRef"
+            - type: object
+              required: [name]
+              additionalProperties: false
+              properties: { name: { type: string }, website_url: { type: string } }
+        cover_url: { description: "The hub's own copy (D-07).", $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        terms: { type: array, items: { type: string } }
+        price_summary:
+          type: object
+          required: [is_free]
+          additionalProperties: false
+          properties:
+            is_free: { type: boolean }
+            min: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/amount" }
+            max: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/amount" }
+            currency: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/currency" }
+            primary: { $ref: "#/components/schemas/PriceView" }
+        next_instance: { $ref: "#/components/schemas/InstanceView" }
+        booking_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        url: { description: "Page of the offering in this hub.", $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+
+    OfferingDetail:
+      allOf:
+        - $ref: "#/components/schemas/OfferingCard"
+      unevaluatedProperties: false
+      properties:
+        description:
+          description: Restricted Markdown (CANON.md §6.3), personal data masked.
+          $ref: "../../contracts/canon/v1/common.schema.json#/$defs/rich_i18n_text"
+        audience: { type: object }
+        prices: { type: array, items: { $ref: "#/components/schemas/PriceView" } }
+        gallery_urls: { type: array, items: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" } }
+        upcoming_instances:
+          description: The first 20; the rest through /offerings/{id}/instances.
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/InstanceView" }
+        updated_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+
+    SearchResult:
+      type: object
+      required: [offering]
+      additionalProperties: false
+      properties:
+        offering: { $ref: "#/components/schemas/OfferingCard" }
+        matched_instance: { description: "The instance that matched the time and place filters.", $ref: "#/components/schemas/InstanceView" }
+        distance_m: { description: "Rounded to 100 m; absent for online and provider addresses.", type: integer, minimum: 0 }
+
+    SearchResponse:
+      type: object
+      required: [results, relaxed]
+      additionalProperties: false
+      properties:
+        results: { type: array, items: { $ref: "#/components/schemas/SearchResult" } }
+        relaxed:
+          description: Filters relaxed because nothing matched (SEARCH.md §6.1), in the order applied.
+          type: array
+          items: { enum: [text_vector_only, vague_filters_dropped, radius_widened] }
+        other_dates_available: { description: "An explicit time window had no results but other dates have.", type: boolean }
+        next_cursor: { type: string }
+
+    VenueView:
+      type: object
+      required: [id, name, address, geo, timezone, claimed]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        description: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/rich_i18n_text" }
+        address: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/address" }
+        geo: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/geo" }
+        timezone: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/timezone" }
+        accessibility: { type: array, items: { type: string } }
+        claimed: { type: boolean }
+        operator: { $ref: "#/components/schemas/PartyRef" }
+        media_urls: { type: array, items: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" } }
+
+    HostView:
+      type: object
+      required: [id, display_name, party]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        display_name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        bio: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/rich_i18n_text" }
+        photo_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        party: { $ref: "#/components/schemas/PartyRef" }
+
+    PartyView:
+      type: object
+      required: [id, party_type, display_name, capabilities]
+      additionalProperties: false
+      properties:
+        id: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/hub_id" }
+        party_type: { enum: [person, organisation] }
+        display_name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        description: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/rich_i18n_text" }
+        capabilities: { type: array, items: { enum: [provider, venue_operator] } }
+        website_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        logo_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+        hosts: { type: array, items: { $ref: "#/components/schemas/PartyRef" } }
+
+    TermView:
+      type: object
+      required: [id, labels, status]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        parent_id: { type: string }
+        labels: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
+        status: { enum: [active, deprecated] }
+        replaced_by_id: { type: string }
