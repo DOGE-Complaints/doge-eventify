@@ -1,0 +1,2 @@
+{ "contract_version": "1.0", "type": "search_filters", "text": "jooga algajatele", "time": { "from": "2027-03-27T00:00:00+02:00", "to": "2027-03-29T00:00:00+03:00", "explicit": true },
+  "place": { "name": "Kalamaja", "radius_m": 3000 }, "price": { "max": "20.00", "currency": "EUR" }, "spoken_languages": ["et"], "online": false, "sort": "relevance", "ui_language": "ru", "page": { "size": 10 } }

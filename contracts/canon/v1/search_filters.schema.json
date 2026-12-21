@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:search_filters",
+  "title": "Search filters",
+  "description": "A search request (SEARCH.md §5.2). Produced by query parsing in the web front end; sent directly by MCP and REST callers.",
+  "type": "object",
+  "required": ["contract_version", "type"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "search_filters" },
+    "text": { "description": "Words for lexical and vector search.", "type": "string", "maxLength": 300 },
+    "time": {
+      "description": "explicit = true makes it a hard filter that is never relaxed (SEARCH.md §6.1).",
+      "type": "object", "required": ["from", "to"], "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "to": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "explicit": { "type": "boolean", "default": true }
+      }
+    },
+    "place": {
+      "description": "A point and radius, or a name the hub resolves. explicit = true makes it a hard filter.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "point": { "$ref": "urn:doge:canon:v1:common#/$defs/geo" },
+        "radius_m": { "type": "integer", "minimum": 100, "maximum": 100000 },
+        "explicit": { "type": "boolean", "default": true }
+      },
+      "anyOf": [ { "required": ["name"] }, { "required": ["point"] } ]
+    },
+    "kind": { "enum": ["event", "service"] },
+    "price": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "max": { "$ref": "urn:doge:canon:v1:common#/$defs/amount" }, "currency": { "$ref": "urn:doge:canon:v1:common#/$defs/currency" }, "free": { "type": "boolean" } }
+    },
+    "audience": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "age": { "type": "integer", "minimum": 0, "maximum": 120 }, "level": { "enum": ["any", "beginner", "intermediate", "advanced"] } }
+    },
+    "spoken_languages": { "description": "Languages spoken at the offering.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:doge:canon:v1:common#/$defs/language" } },
+    "online": { "description": "true: online only; false: in person only; absent: both.", "type": "boolean" },
+    "terms": { "description": "DOGE term ids; descendants match too.", "type": "array", "uniqueItems": true, "maxItems": 20, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._\\-]{0,63}$" } },
+    "available_only": { "description": "Hide instances reported full.", "type": "boolean", "default": false },
+    "sort": { "description": "Default: relevance with text, date without.", "enum": ["relevance", "date"] },
+    "ui_language": { "$ref": "urn:doge:canon:v1:common#/$defs/language" },
+    "page": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "size": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }, "cursor": { "type": "string", "maxLength": 500 } }
+    }
+  }
+}

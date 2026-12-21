@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:slot_type",
+  "title": "Slot type",
+  "description": "Provider-level template from which service slots are generated (DATA-MODEL §4). The source generates the slots and sends them as instances.",
+  "type": "object",
+  "required": ["contract_version", "type", "external_id", "record_version", "name", "original_language", "duration_minutes", "capacity", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "slot_type" },
+    "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+    "record_version": { "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+    "name": { "description": "E.g. \"Consultation 60 min\".", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+    "original_language": { "description": "Language the texts were written in.", "$ref": "urn:doge:canon:v1:common#/$defs/language" },
+    "duration_minutes": { "description": "Length of one slot.", "type": "integer", "minimum": 1, "maximum": 10080 },
+    "buffer_before_minutes": { "description": "Free time before a slot.", "type": "integer", "minimum": 0, "maximum": 1440 },
+    "buffer_after_minutes": { "description": "Free time after a slot.", "type": "integer", "minimum": 0, "maximum": 1440 },
+    "min_notice_minutes": { "description": "Latest booking before the start.", "type": "integer", "minimum": 0 },
+    "max_advance_days": { "description": "Earliest booking ahead.", "type": "integer", "minimum": 1 },
+    "capacity": { "description": "Places per slot; 1 for one-to-one services.", "type": "integer", "minimum": 1 },
+    "default_hosts": { "description": "Hosts by external id; the default host if empty.", "type": "array", "uniqueItems": true, "maxItems": 50, "items": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" } },
+    "default_location": { "description": "Location used when a slot does not give one.", "$ref": "urn:doge:canon:v1:common#/$defs/location" },
+    "status": { "description": "Inactive slot types generate no new slots.", "enum": ["active", "inactive"] }
+  }
+}

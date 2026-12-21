@@ -1,0 +1,13 @@
+{
+  "contract_version": "1.0",
+  "type": "instance_batch",
+  "offering": "evt-1042",
+  "instances": [
+    { "external_id": "evt-1042-20270327", "record_version": 3, "starts_at": "2027-03-27T09:00:00+02:00", "duration_minutes": 90, "timezone": "Europe/Tallinn",
+      "location": { "type": "venue", "place": { "name": { "et": "Kalamaja kultuurimaja" }, "original_language": "et", "address": { "street": "Näidise tn 1", "postal_code": "10415", "city": "Tallinn", "area": "Kalamaja", "country_code": "EE" }, "geo": { "lat": "59.4450000", "lon": "24.7330000" }, "timezone": "Europe/Tallinn", "room": "Saal 2" } },
+      "hosts": [{ "host": "host-mari", "is_lead": true }, { "host": "host-jaan", "is_lead": false }],
+      "capacity": 16, "status": "scheduled", "booking_url": "https://studio.example.test/book/evt-1042/20270327" },
+    { "external_id": "evt-1042-20270403", "record_version": 1, "starts_at": "2027-04-03T09:00:00+03:00", "duration_minutes": 90, "timezone": "Europe/Tallinn",
+      "location": { "type": "online", "platform": "Zoom" }, "capacity": 40, "status": "cancelled" }
+  ]
+}

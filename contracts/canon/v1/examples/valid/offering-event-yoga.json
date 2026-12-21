@@ -1,0 +1,25 @@
+{
+  "contract_version": "1.0",
+  "type": "offering",
+  "external_id": "evt-1042",
+  "record_version": 7,
+  "kind": "event",
+  "organiser": { "type": "self" },
+  "title": { "et": "Hommikujooga algajatele", "en": "Morning yoga for beginners" },
+  "summary": { "et": "Rahulik 90-minutiline tund Kalamajas, matid olemas." },
+  "description": { "et": "**Kellele:** algajatele.\n\n- võta kaasa vesi\n- matid on kohapeal\n\nLisainfo: [koduleht](https://studio.example.test/jooga)" },
+  "original_language": "et",
+  "spoken_languages": ["et", "en"],
+  "audience": { "age_min": 16, "level": "beginner" },
+  "booking": { "mode": "site", "url": "https://studio.example.test/book/evt-1042" },
+  "publication_state": "published",
+  "cover": { "url": "https://studio.example.test/media/yoga-cover.jpg", "alt_text": { "et": "Joogasaal hommikuvalguses" }, "credit": "Studio" },
+  "terms": ["wellbeing.yoga"],
+  "tags": [{ "label": "hatha", "language": "et" }],
+  "price_options": [
+    { "external_id": "p-adult", "scope": { "type": "offering" }, "name": { "et": "Täiskasvanu" }, "price_type": "single", "unit": "per_person", "amount_type": "fixed", "amount": "15.00", "currency": "EUR", "vat_included": true, "audience_category": "adult", "status": "active", "position": 0, "is_primary": true },
+    { "external_id": "p-adult-early", "scope": { "type": "offering" }, "parent": "p-adult", "fork_type": "modifier", "name": { "et": "Varajane registreerimine" }, "price_type": "single", "unit": "per_person", "vat_included": true, "audience_category": "adult", "modifier": { "kind": "percent", "value": "-20", "condition": { "type": "date_window" } }, "valid_until": "2027-03-01T00:00:00+02:00", "status": "active", "position": 1, "is_primary": false },
+    { "external_id": "p-mat", "scope": { "type": "offering" }, "parent": "p-adult", "fork_type": "addon", "name": { "et": "Mati rent" }, "price_type": "single", "unit": "per_session", "amount_type": "fixed", "amount": "2.00", "currency": "EUR", "vat_included": true, "audience_category": "any", "status": "active", "position": 2, "is_primary": false },
+    { "external_id": "p-pass10", "scope": { "type": "offering" }, "name": { "et": "10 korra kaart" }, "price_type": "package", "unit": "per_person", "amount_type": "fixed", "amount": "120.00", "currency": "EUR", "vat_included": true, "audience_category": "adult", "sessions_included": 10, "status": "active", "position": 3, "is_primary": false }
+  ]
+}

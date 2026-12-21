@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:receipt",
+  "title": "Receipt",
+  "description": "The hub's answer to a write: one result per resource. Shared by REST and MCP.",
+  "type": "object",
+  "required": ["contract_version", "type", "request_id", "received_at", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "receipt" },
+    "request_id": { "description": "Id of the request, also in the hub logs.", "$ref": "urn:doge:canon:v1:common#/$defs/hub_id" },
+    "received_at": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["resource_type", "external_id", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "resource_type": { "enum": ["offering", "instance", "slot_type", "host", "availability", "tombstone", "manifest"] },
+          "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+          "status": {
+            "description": "accepted: stored and visible or waiting for nothing; ignored_stale: record_version not higher than stored; pending_reference: stored, waits for a referenced resource; in_review: stored, waits for admission or moderation; rejected: not stored.",
+            "enum": ["accepted", "ignored_stale", "pending_reference", "in_review", "rejected"]
+          },
+          "hub_id": { "$ref": "urn:doge:canon:v1:common#/$defs/hub_id" },
+          "record_version": { "description": "Version the hub now holds.", "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["code", "message"], "additionalProperties": false,
+              "properties": {
+                "code": { "description": "Stable error code (CANON.md §8.2).", "type": "string", "pattern": "^[A-Z][A-Z0-9_]+$" },
+                "path": { "description": "JSON Pointer to the field.", "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          },
+          "pending_references": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["resource_type", "external_id"], "additionalProperties": false,
+              "properties": {
+                "resource_type": { "enum": ["offering", "instance", "slot_type", "host"] },
+                "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" }
+              }
+            }
+          },
+          "decisions": {
+            "description": "Decisions of the hub on this version (admission, moderation, tag resolution, media review, venue match).",
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["decision_id", "decision_type", "outcome"], "additionalProperties": false,
+              "properties": {
+                "decision_id": { "$ref": "urn:doge:canon:v1:common#/$defs/hub_id" },
+                "decision_type": { "enum": ["admission", "moderation", "media_review", "tag_resolution", "duplicate", "venue_match"] },
+                "outcome": { "enum": ["approved", "rejected", "needs_human", "merged", "resolved", "suggested"] },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "required": ["text"], "additionalProperties": false,
+                    "properties": { "rule_id": { "type": "string" }, "text": { "type": "string" } }
+                  }
+                },
+                "details": { "description": "E.g. the term a tag was resolved to, or the suggested venue id.", "type": "object" }
+              }
+            }
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "status": { "const": "rejected" } } }, "then": { "required": ["errors"], "properties": { "errors": { "minItems": 1 } } } },
+          { "if": { "properties": { "status": { "const": "pending_reference" } } }, "then": { "required": ["pending_references"], "properties": { "pending_references": { "minItems": 1 } } } }
+        ]
+      }
+    }
+  }
+}

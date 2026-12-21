@@ -15,7 +15,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | 02a | [02-data-model/DATA-MODEL.md](02-data-model/DATA-MODEL.md) | the canonical model: entities, fields, relations, invariants, life cycles | Draft |
 | 02b | [`02-data-model/HUB-SCHEMA.md`](02-data-model/HUB-SCHEMA.md) + [`schema.sql`](02-data-model/schema.sql) | the hub database in Supabase Postgres: every table, field, key, index and RLS policy | Draft |
 | 02c | [`02-data-model/SEARCH.md`](02-data-model/SEARCH.md) | vector search: what is embedded, hybrid ranking, languages, filters, reindexing | Draft |
-| 03a | `03-contracts/CANON.md` | the canonical exchange contract: JSON Schema, versions, evolution rules, shared fixtures | Planned |
+| 03a | [`03-contracts/CANON.md`](03-contracts/CANON.md) + [`contracts/canon/v1/`](../contracts/canon/v1/) | the canonical exchange contract: JSON Schema, versions, evolution rules, shared fixtures | Draft |
 | 03b | `03-contracts/REST.md` + `openapi.yaml` | plugin → hub ingest and the public search API | Planned |
 | 03c | `03-contracts/MCP.md` | MCP tools, scopes, moderation, limits | Planned |
 | 04 | `04-PLUGIN-HUB-BRIDGE.md` | every point where plugin and hub can drift apart or be attacked, with the defence | Planned |

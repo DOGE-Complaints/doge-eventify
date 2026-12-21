@@ -1,0 +1,3 @@
+{ "contract_version": "1.0", "type": "availability", "items": [
+  { "instance": "evt-1042-20270327", "state": "few_left", "free_places": 2, "as_of": "2027-03-20T18:05:11Z", "record_version": 31 },
+  { "instance": "slot-20270310-1000", "state": "full", "as_of": "2027-03-08T09:00:00Z", "record_version": 2 } ] }

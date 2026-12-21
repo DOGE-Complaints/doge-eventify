@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:availability",
+  "title": "Availability summary",
+  "description": "Pushed by the plugin when bookings change (D-06). The hub always adds \"exact availability on the site\".",
+  "type": "object",
+  "required": ["contract_version", "type", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "availability" },
+    "items": {
+      "type": "array", "minItems": 1, "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": ["instance", "state", "as_of", "record_version"],
+        "additionalProperties": false,
+        "properties": {
+          "instance": { "description": "external_id of the instance.", "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+          "state": { "enum": ["available", "few_left", "full", "unknown"] },
+          "free_places": { "description": "Only if the site gives it.", "type": "integer", "minimum": 0 },
+          "as_of": { "description": "When the site computed it.", "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+          "record_version": { "description": "Own counter of the summary; older summaries are ignored.", "$ref": "urn:doge:canon:v1:common#/$defs/record_version" }
+        }
+      }
+    }
+  }
+}

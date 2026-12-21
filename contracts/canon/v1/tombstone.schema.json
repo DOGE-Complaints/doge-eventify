@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:tombstone",
+  "title": "Tombstone",
+  "description": "The source removed a resource. The hub marks it removed and keeps the row and its source key (HUB-SCHEMA §7.1). A tombstone is final for that external_id.",
+  "type": "object",
+  "required": ["contract_version", "type", "resource_type", "external_id", "record_version", "deleted"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "tombstone" },
+    "resource_type": { "enum": ["offering", "instance", "slot_type", "host"] },
+    "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+    "record_version": { "description": "Higher than the last version of the resource.", "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+    "deleted": { "const": true },
+    "deleted_at": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" }
+  }
+}

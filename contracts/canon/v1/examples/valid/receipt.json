@@ -1,0 +1,6 @@
+{ "contract_version": "1.0", "type": "receipt", "request_id": "0190c3a2-7d4e-7a10-8b2c-3d4e5f607182", "received_at": "2027-03-21T10:00:01Z", "results": [
+  { "resource_type": "offering", "external_id": "evt-1042", "status": "in_review", "hub_id": "0190c3a2-7d4e-7a10-8b2c-3d4e5f607183", "record_version": 7,
+    "decisions": [ { "decision_id": "0190c3a2-7d4e-7a10-8b2c-3d4e5f607184", "decision_type": "tag_resolution", "outcome": "resolved", "reasons": [ { "text": "\"hatha\" resolved to term wellbeing.yoga.hatha" } ], "details": { "term": "wellbeing.yoga.hatha" } } ] },
+  { "resource_type": "instance", "external_id": "evt-1042-20270327", "status": "pending_reference", "pending_references": [ { "resource_type": "host", "external_id": "host-jaan" } ] },
+  { "resource_type": "offering", "external_id": "evt-0999", "status": "ignored_stale", "record_version": 12 },
+  { "resource_type": "offering", "external_id": "evt-1050", "status": "rejected", "errors": [ { "code": "SCHEMA_VIOLATION", "path": "/description/et", "message": "HTML is not allowed" } ] } ] }

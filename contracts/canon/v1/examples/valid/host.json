@@ -1,0 +1,1 @@
+{ "contract_version": "1.0", "type": "host", "external_id": "host-mari", "record_version": 4, "display_name": { "et": "Mari Näidis" }, "bio": { "et": "Joogaõpetaja alates 2015. aastast." }, "original_language": "et", "photo": { "url": "https://studio.example.test/media/mari.jpg" }, "status": "active" }

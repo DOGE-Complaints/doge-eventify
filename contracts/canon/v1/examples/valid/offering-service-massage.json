@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0",
+  "type": "offering",
+  "external_id": "svc-massage",
+  "record_version": 2,
+  "kind": "service",
+  "organiser": { "type": "self" },
+  "title": { "ru": "Классический массаж", "et": "Klassikaline massaaž" },
+  "original_language": "ru",
+  "spoken_languages": ["ru", "et"],
+  "booking": { "mode": "site", "url": "https://salon.example.test/booking" },
+  "publication_state": "published",
+  "slot_types": ["st-60", "st-90"],
+  "terms": ["wellbeing.massage"],
+  "price_options": [
+    { "external_id": "pr-60", "scope": { "type": "slot_type", "slot_type": "st-60" }, "name": { "ru": "60 минут" }, "price_type": "single", "unit": "per_session", "amount_type": "fixed", "amount": "45.00", "currency": "EUR", "vat_included": true, "audience_category": "any", "status": "active", "position": 0, "is_primary": true },
+    { "external_id": "pr-90", "scope": { "type": "slot_type", "slot_type": "st-90" }, "name": { "ru": "90 минут" }, "price_type": "single", "unit": "per_session", "amount_type": "from", "amount": "60.00", "currency": "EUR", "vat_included": true, "audience_category": "any", "status": "active", "position": 1, "is_primary": false },
+    { "external_id": "pr-sub", "scope": { "type": "offering" }, "name": { "ru": "Абонемент на месяц" }, "price_type": "subscription", "unit": "per_person", "amount_type": "range", "amount": "150.00", "amount_max": "220.00", "currency": "EUR", "vat_included": true, "audience_category": "any", "period": { "unit": "month", "count": 1 }, "status": "paused", "position": 2, "is_primary": false }
+  ]
+}

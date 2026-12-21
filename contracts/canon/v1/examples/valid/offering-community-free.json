@@ -1,0 +1,17 @@
+{
+  "contract_version": "1.0",
+  "type": "offering",
+  "external_id": "mcp-7731",
+  "record_version": 1,
+  "kind": "event",
+  "organiser": { "type": "external", "name": "Kalamaja seltsing", "website_url": "https://seltsing.example.test" },
+  "title": { "en": "Neighbourhood clean-up day" },
+  "original_language": "en",
+  "spoken_languages": ["et", "en"],
+  "audience": { "children_allowed": true, "level": "any" },
+  "booking": { "mode": "none" },
+  "publication_state": "published",
+  "price_options": [
+    { "external_id": "free", "scope": { "type": "offering" }, "name": { "en": "Free" }, "price_type": "free", "unit": "per_person", "vat_included": true, "audience_category": "any", "status": "active", "position": 0, "is_primary": true }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:manifest",
+  "title": "Manifest",
+  "description": "What the source holds for one resource type, for reconciliation. A resource missing from a manifest is never deleted by the hub; it is reported as drift (04-PLUGIN-HUB-BRIDGE.md).",
+  "type": "object",
+  "required": ["contract_version", "type", "resource_type", "generated_at", "page", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "manifest" },
+    "resource_type": { "enum": ["offering", "instance", "slot_type", "host"] },
+    "generated_at": { "description": "Moment of the snapshot; all pages of one manifest share it.", "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+    "page": {
+      "description": "Pages of one manifest; the hub compares only after receiving all of them.",
+      "type": "object", "required": ["index", "count"], "additionalProperties": false,
+      "properties": { "index": { "type": "integer", "minimum": 1 }, "count": { "type": "integer", "minimum": 1, "maximum": 10000 } }
+    },
+    "entries": {
+      "type": "array", "maxItems": 5000,
+      "items": {
+        "type": "object", "required": ["external_id", "record_version", "sha256"], "additionalProperties": false,
+        "properties": {
+          "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+          "record_version": { "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+          "sha256": { "description": "Hash of the canonical form of the last sent document (CANON.md §7.3); for instances, of the instance object.", "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

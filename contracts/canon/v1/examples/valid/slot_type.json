@@ -1,0 +1,1 @@
+{ "contract_version": "1.0", "type": "slot_type", "external_id": "st-60", "record_version": 1, "name": { "ru": "Массаж 60 минут" }, "original_language": "ru", "duration_minutes": 60, "buffer_after_minutes": 15, "min_notice_minutes": 120, "max_advance_days": 60, "capacity": 1, "default_location": { "type": "client_location", "service_area": "Tallinn" }, "status": "active" }

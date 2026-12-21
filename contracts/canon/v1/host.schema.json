@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:host",
+  "title": "Host",
+  "description": "Who delivers instances: a teacher, a master, a guide. Always part of the source's party (DATA-MODEL §2). The default host is created by the hub; a source sends hosts only for teams.",
+  "type": "object",
+  "required": ["contract_version", "type", "external_id", "record_version", "display_name", "original_language", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "host" },
+    "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+    "record_version": { "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+    "display_name": { "description": "Public name.", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+    "bio": { "description": "Public profile text.", "$ref": "urn:doge:canon:v1:common#/$defs/rich_i18n_text" },
+    "original_language": { "description": "Language the texts were written in.", "$ref": "urn:doge:canon:v1:common#/$defs/language" },
+    "photo": { "description": "Portrait.", "$ref": "urn:doge:canon:v1:common#/$defs/media_ref" },
+    "status": { "description": "Inactive hosts are not shown.", "enum": ["active", "inactive"] }
+  }
+}

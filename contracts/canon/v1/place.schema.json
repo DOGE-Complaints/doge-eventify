@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:place",
+  "title": "Place",
+  "description": "A public venue sent as data, without hub ids. The hub matches it to its venues (DATA-MODEL §3); after the venue link is active the source may add venue_id.",
+  "type": "object",
+  "required": ["name", "original_language", "address", "geo", "timezone"],
+  "additionalProperties": false,
+  "properties": {
+    "venue_id": { "description": "Hub venue id, returned in a receipt after the link became active.", "$ref": "urn:doge:canon:v1:common#/$defs/hub_id" },
+    "name": { "description": "Name of the venue.", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+    "original_language": { "description": "Language the texts were written in.", "$ref": "urn:doge:canon:v1:common#/$defs/language" },
+    "address": { "description": "Public address of the venue.", "$ref": "urn:doge:canon:v1:common#/$defs/address" },
+    "geo": { "description": "Point of the entrance or building.", "$ref": "urn:doge:canon:v1:common#/$defs/geo" },
+    "timezone": { "description": "Time zone of the venue.", "$ref": "urn:doge:canon:v1:common#/$defs/timezone" },
+    "room": { "description": "Room or hall inside the venue.", "type": "string", "maxLength": 100 },
+    "website_url": { "description": "Site of the venue, used for matching.", "$ref": "urn:doge:canon:v1:common#/$defs/https_url" }
+  }
+}

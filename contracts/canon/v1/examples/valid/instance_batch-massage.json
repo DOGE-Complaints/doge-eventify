@@ -1,0 +1,12 @@
+{
+  "contract_version": "1.0",
+  "type": "instance_batch",
+  "offering": "svc-massage",
+  "instances": [
+    { "external_id": "slot-20270310-1000", "record_version": 1, "starts_at": "2027-03-10T10:00:00+02:00", "duration_minutes": 60, "timezone": "Europe/Tallinn", "slot_type": "st-60",
+      "location": { "type": "provider_address", "address": { "street": "Näidise tn 5-3", "city": "Tallinn", "country_code": "EE" }, "geo": { "lat": "59.4370000", "lon": "24.7536000" }, "public_area": "Kesklinn, Tallinn", "timezone": "Europe/Tallinn" },
+      "capacity": 1, "status": "scheduled" },
+    { "external_id": "slot-20270310-1400", "record_version": 1, "starts_at": "2027-03-10T14:00:00+02:00", "duration_minutes": 90, "timezone": "Europe/Tallinn", "slot_type": "st-90",
+      "location": { "type": "client_location", "service_area": "Tallinn" }, "capacity": 1, "status": "scheduled" }
+  ]
+}

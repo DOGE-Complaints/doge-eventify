@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:canon:v1:offering",
+  "title": "Offering",
+  "description": "An event or a service with its prices, classification and media (DATA-MODEL §4–7). Instances are sent separately (instance_batch).",
+  "type": "object",
+  "required": ["contract_version", "type", "external_id", "record_version", "kind", "organiser", "title", "original_language", "spoken_languages", "booking", "publication_state", "price_options"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "$ref": "urn:doge:canon:v1:common#/$defs/contract_version" },
+    "type": { "const": "offering" },
+    "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+    "record_version": { "$ref": "urn:doge:canon:v1:common#/$defs/record_version" },
+    "kind": { "description": "event: times set by the provider; service: slots generated from slot types.", "enum": ["event", "service"] },
+    "organiser": {
+      "description": "self: the source's party runs it (official entry). external: someone not in the hub runs it (community entry).",
+      "oneOf": [
+        { "type": "object", "required": ["type"], "additionalProperties": false, "properties": { "type": { "const": "self" } } },
+        {
+          "type": "object", "required": ["type", "name"], "additionalProperties": false,
+          "properties": {
+            "type": { "const": "external" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "website_url": { "$ref": "urn:doge:canon:v1:common#/$defs/https_url" }
+          }
+        }
+      ]
+    },
+    "title": { "description": "Name of the offering.", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+    "summary": { "description": "One or two sentences for cards and search.", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+    "description": { "description": "Full description.", "$ref": "urn:doge:canon:v1:common#/$defs/rich_i18n_text" },
+    "original_language": { "description": "Language the texts were written in.", "$ref": "urn:doge:canon:v1:common#/$defs/language" },
+    "spoken_languages": { "description": "Languages spoken at the offering itself, not of the text.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:doge:canon:v1:common#/$defs/language" } },
+    "audience": {
+      "description": "For whom.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_min": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "age_max": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "children_allowed": { "type": "boolean" },
+        "level": { "enum": ["any", "beginner", "intermediate", "advanced"] }
+      }
+    },
+    "booking": {
+      "description": "Where booking happens (D-04): the provider site, an external link or nowhere.",
+      "oneOf": [
+        { "type": "object", "required": ["mode", "url"], "additionalProperties": false, "properties": { "mode": { "enum": ["site", "external_link"] }, "url": { "$ref": "urn:doge:canon:v1:common#/$defs/https_url" } } },
+        { "type": "object", "required": ["mode"], "additionalProperties": false, "properties": { "mode": { "const": "none" } } }
+      ]
+    },
+    "publication_state": { "description": "Set by the source. Removal is a tombstone, not a state.", "enum": ["draft", "published", "unpublished"] },
+    "slot_types": { "description": "Slot types a service offers, by external id. Required for services, absent for events.", "type": "array", "uniqueItems": true, "maxItems": 50, "items": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" } },
+    "cover": { "description": "Cover image.", "$ref": "urn:doge:canon:v1:common#/$defs/media_ref" },
+    "gallery": { "description": "Further images, in order.", "type": "array", "maxItems": 20, "items": { "$ref": "urn:doge:canon:v1:common#/$defs/media_ref" } },
+    "terms": { "description": "DOGE vocabulary term ids.", "type": "array", "uniqueItems": true, "maxItems": 20, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._\\-]{0,63}$" } },
+    "tags": {
+      "description": "Free tags outside the vocabulary; the hub resolves them (DATA-MODEL §7) and reports the result in the receipt.",
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "required": ["label", "language"], "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 60, "not": { "pattern": "<[A-Za-z!/?]" } },
+          "language": { "$ref": "urn:doge:canon:v1:common#/$defs/language" }
+        }
+      }
+    },
+    "price_options": { "description": "The price matrix. At least one option when published.", "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/price_option" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "service" } } },
+      "then": { "required": ["slot_types"], "properties": { "slot_types": { "minItems": 1 } } },
+      "else": { "not": { "required": ["slot_types"] } }
+    },
+    {
+      "if": { "properties": { "publication_state": { "const": "published" } } },
+      "then": { "properties": { "price_options": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "price_option": {
+      "description": "One row of the price matrix (DATA-MODEL §5). Payment always happens on the site.",
+      "type": "object",
+      "required": ["external_id", "scope", "name", "price_type", "unit", "vat_included", "audience_category", "status", "position", "is_primary"],
+      "additionalProperties": false,
+      "properties": {
+        "external_id": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+        "scope": {
+          "description": "Where the option applies. slot_type and instance refer to source external ids; an instance option overrides the option it forks.",
+          "oneOf": [
+            { "type": "object", "required": ["type"], "additionalProperties": false, "properties": { "type": { "const": "offering" } } },
+            { "type": "object", "required": ["type", "slot_type"], "additionalProperties": false, "properties": { "type": { "const": "slot_type" }, "slot_type": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" } } },
+            { "type": "object", "required": ["type", "instance"], "additionalProperties": false, "properties": { "type": { "const": "instance" }, "instance": { "$ref": "urn:doge:canon:v1:common#/$defs/external_id" } } }
+          ]
+        },
+        "parent": { "description": "external_id of the option this one forks; the parent must be a root option.", "$ref": "urn:doge:canon:v1:common#/$defs/external_id" },
+        "fork_type": { "description": "variant: another format; modifier: discount or surcharge with a condition; addon: added on top.", "enum": ["variant", "modifier", "addon"] },
+        "name": { "description": "E.g. \"Adult\", \"10-session pass\".", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+        "price_type": { "enum": ["single", "package", "subscription", "pay_what_you_want", "free", "deposit"] },
+        "unit": { "enum": ["per_person", "per_session", "per_group", "per_hour", "per_course"] },
+        "amount_type": { "description": "fixed amount, range from amount to amount_max, or \"from\" amount.", "enum": ["fixed", "range", "from"] },
+        "amount": { "$ref": "urn:doge:canon:v1:common#/$defs/amount" },
+        "amount_max": { "$ref": "urn:doge:canon:v1:common#/$defs/amount" },
+        "currency": { "$ref": "urn:doge:canon:v1:common#/$defs/currency" },
+        "vat_included": { "description": "The showcase shows the full price; must be true for consumer prices.", "type": "boolean" },
+        "modifier": {
+          "description": "For fork_type modifier.",
+          "type": "object", "required": ["kind", "value", "condition"], "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["percent", "fixed"] },
+            "value": { "description": "Signed: \"-20\" is a 20 % discount or 20 currency units off.", "type": "string", "pattern": "^-?(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$" },
+            "condition": {
+              "type": "object", "required": ["type"], "additionalProperties": false,
+              "properties": {
+                "type": { "enum": ["date_window", "group_size", "promo", "membership", "other"] },
+                "description": { "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" }
+              }
+            }
+          }
+        },
+        "audience_category": { "enum": ["adult", "child", "student", "senior", "family", "member", "any"] },
+        "audience_condition": { "description": "E.g. \"with a valid student card\".", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+        "persons_min": { "type": "integer", "minimum": 1 },
+        "persons_max": { "type": "integer", "minimum": 1 },
+        "sessions_included": { "description": "For packages.", "type": "integer", "minimum": 1 },
+        "period": {
+          "description": "For subscriptions.",
+          "type": "object", "required": ["unit", "count"], "additionalProperties": false,
+          "properties": { "unit": { "enum": ["week", "month", "course"] }, "count": { "type": "integer", "minimum": 1 } }
+        },
+        "valid_from": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "valid_until": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "sale_from": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "sale_until": { "$ref": "urn:doge:canon:v1:common#/$defs/datetime" },
+        "status": { "enum": ["draft", "active", "paused", "sold_out", "expired"] },
+        "comment": { "description": "Public comment.", "$ref": "urn:doge:canon:v1:common#/$defs/i18n_text" },
+        "position": { "description": "Order in the list.", "type": "integer", "minimum": 0 },
+        "is_primary": { "description": "Shown on the card; at most one active primary option per offering.", "type": "boolean" }
+      },
+      "allOf": [
+        { "if": { "required": ["parent"] }, "then": { "required": ["fork_type"] }, "else": { "not": { "required": ["fork_type"] } } },
+        { "if": { "required": ["fork_type"], "properties": { "fork_type": { "const": "modifier" } } }, "then": { "required": ["modifier"] }, "else": { "not": { "required": ["modifier"] } } },
+        {
+          "if": { "properties": { "price_type": { "const": "free" } } },
+          "then": { "not": { "anyOf": [ { "required": ["amount"] }, { "required": ["amount_type"] }, { "required": ["amount_max"] } ] } },
+          "else": {
+            "if": { "not": { "required": ["parent"] } },
+            "then": { "required": ["amount_type", "amount", "currency"] }
+          }
+        },
+        { "if": { "required": ["amount_type"], "properties": { "amount_type": { "const": "range" } } }, "then": { "required": ["amount_max"] }, "else": { "not": { "required": ["amount_max"] } } },
+        { "if": { "properties": { "price_type": { "const": "package" } }, "not": { "required": ["parent"] } }, "then": { "required": ["sessions_included"] } },
+        { "if": { "properties": { "price_type": { "const": "subscription" } }, "not": { "required": ["parent"] } }, "then": { "required": ["period"] } }
+      ]
+    }
+  }
+}
