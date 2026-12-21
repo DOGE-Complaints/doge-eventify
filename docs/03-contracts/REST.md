@@ -105,7 +105,7 @@ sequenceDiagram
 ```
 
 1. **Request checks** (whole request): token and scope; site and hub connection active; body ≤ 8 880 000 bytes (`413`); `Content-Type` (`415`); JSON object with `documents` (`400`); 1–88 documents (`422`); rate limit (`429`).
-2. **Idempotency:** the hub stores (site, key, sha256 of the body, receipt) for 24 hours (`sync.ingest_request`). The same key with the same body returns the stored receipt with `Idempotent-Replayed: true`; the same key with another body is `409`.
+2. **Idempotency:** the hub stores (site, key, sha256 of the body, receipt) for 24 hours (`sync.ingest_request`; MCP keys are stored per agent client in the same table). The same key with the same body returns the stored receipt with `Idempotent-Replayed: true`; the same key with another body is `409`.
 3. **Order:** hosts → slot types → offerings → instance batches → availability → tombstones → manifests. So most references inside one batch resolve at once.
 4. **Each resource on its own:** every resource (every instance of a batch, every availability item) is validated and stored in its own transaction. One bad resource never blocks the others; the receipt has one result per resource (CANON.md §8).
 5. **After storage, asynchronously:** admission and moderation by the hub's AI, media download and checks, tag resolution, venue matching, embeddings. Their results go to the feed.
@@ -120,7 +120,7 @@ The answer is `200` with the receipt whenever the request itself was valid, even
 ## 6. Change feed
 
 ### 6.1 Reading
-`GET /api/v1/feed?cursor=…&limit=…` with scope `canon:read_own` returns events about this site's records, oldest first, and `next_cursor`. Without a cursor it starts at the oldest event kept.
+`GET /api/v1/feed?cursor=…&limit=…` with scope `canon:read_own` returns events about this site's records, oldest first (agents read their party's events through MCP `get_changes`), and `next_cursor`. Without a cursor it starts at the oldest event kept.
 
 - The plugin polls **every 5 minutes** and **after each push**; when a page is full it reads on at once.
 - Events are kept **30 days**. An older cursor answers `410 cursor-expired`; the plugin then runs a full reconciliation (§8) and starts from the newest cursor it receives.
@@ -235,7 +235,7 @@ Current result: valid OpenAPI 3.1, 12 paths, 12 operations; the ingest body buil
 The bundle step exists because file-based tools cannot follow the canon's URN `$id` references; the hub (Oaskit with JSV) registers the canon schemas by `$id` and needs no bundle. Like `check.py`, `bundle.py` is repository tooling and moves to a mix task with the Elixir project.
 
 ## 14. Changes to other documents
-- **HUB-SCHEMA.md:** three tables in `sync`: `ingest_request` (idempotency, purged after 24 hours), `feed_event` (change feed, cursor = id, purged after 30 days), `manifest_page` (pages of a manifest, purged after 7 days). Checked on Supabase Postgres 17.6: 43 tables, RLS on all.
+- **HUB-SCHEMA.md:** three tables in `sync`: `ingest_request` (idempotency, purged after 24 hours), `feed_event` (change feed, cursor = id, purged after 30 days; events belong to a party and, for plugin records, to a site), `manifest_page` (pages of a manifest, purged after 7 days). Checked on Supabase Postgres 17.6: 43 tables, RLS on all.
 - **CANON.md:** none; this API carries canon documents unchanged.
 
 ## 15. Assumptions and open items

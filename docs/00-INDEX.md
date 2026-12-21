@@ -17,7 +17,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | 02c | [`02-data-model/SEARCH.md`](02-data-model/SEARCH.md) | vector search: what is embedded, hybrid ranking, languages, filters, reindexing | Draft |
 | 03a | [`03-contracts/CANON.md`](03-contracts/CANON.md) + [`contracts/canon/v1/`](../contracts/canon/v1/) | the canonical exchange contract: JSON Schema, versions, evolution rules, shared fixtures | Draft |
 | 03b | [`03-contracts/REST.md`](03-contracts/REST.md) + [`openapi.yaml`](03-contracts/openapi.yaml) | plugin → hub ingest and the public search API | Draft |
-| 03c | `03-contracts/MCP.md` | MCP tools, scopes, moderation, limits | Planned |
+| 03c | [`03-contracts/MCP.md`](03-contracts/MCP.md) + [`contracts/mcp/v1`](../contracts/mcp/v1) | MCP tools, scopes, moderation, limits | Draft |
 | 04 | `04-PLUGIN-HUB-BRIDGE.md` | every point where plugin and hub can drift apart or be attacked, with the defence | Planned |
 | 05 | `05-AUTH.md` | doge-identity as OAuth provider, doge-connector as identity agent, the DOGE passport flow, local users and roles, MCP auth | Planned |
 | 06 | `06-RISK-REGISTER.md` | all `DRIFT-xx` and `SEC-xx` items in one table with status | Planned |

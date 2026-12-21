@@ -223,29 +223,40 @@ create table sync.hub_connection (
 );
 create unique index hub_connection_active_uq on sync.hub_connection (site_id) where status = 'active';
 
--- Repeated ingest requests (REST.md §5.3): same key and body within 24 hours returns the stored receipt.
+-- Repeated write requests (REST.md §5.3, MCP.md §6.3): same key and body within 24 hours return the stored receipt.
+-- The key belongs either to a site (plugin) or to an agent client (MCP).
 create table sync.ingest_request (
-  site_id         uuid not null references sync.site (id) on delete cascade,
+  id              bigint generated always as identity primary key,
+  site_id         uuid references sync.site (id) on delete cascade,
+  agent_client_id text references party.agent_client (client_id) on delete cascade,
   idempotency_key text not null check (length(idempotency_key) between 16 and 128),
   request_sha256  text not null check (request_sha256 ~ '^[0-9a-f]{64}$'),
   receipt         jsonb not null,
   created_at      timestamptz not null default now(),
-  primary key (site_id, idempotency_key)
+  check (num_nonnulls(site_id, agent_client_id) = 1)
 );
+create unique index ingest_request_site_uq on sync.ingest_request (site_id, idempotency_key) where site_id is not null;
+create unique index ingest_request_agent_uq on sync.ingest_request (agent_client_id, idempotency_key) where agent_client_id is not null;
 create index ingest_request_created_idx on sync.ingest_request (created_at);
 
--- Change feed of a site (REST.md §6): decisions, state changes, drift reports. Cursor = id.
+-- Change feed (REST.md §6, MCP.md get_changes): decisions, state changes, drift reports. Cursor = id.
+-- Every event belongs to the party that owns the record; plugin records also name their site.
+-- The plugin reads its site's events; agents read their party's events.
 create table sync.feed_event (
   id            bigint generated always as identity primary key,
-  site_id       uuid not null references sync.site (id) on delete cascade,
+  party_id      uuid not null references party.party (id) on delete cascade,
+  site_id       uuid references sync.site (id) on delete cascade,
   event_type    text not null check (event_type in ('decision', 'state_changed', 'reference_resolved', 'reference_expired',
                                                     'media_result', 'venue_link', 'drift_report', 'contract_notice')),
   resource_type text check (resource_type in ('offering', 'instance', 'slot_type', 'host')),
+  source        text check (source in ('plugin', 'mcp', 'hub')),
   external_id   text,
   payload       jsonb not null,
-  created_at    timestamptz not null default now()
+  created_at    timestamptz not null default now(),
+  check (source is distinct from 'plugin' or site_id is not null)
 );
-create index feed_event_site_idx on sync.feed_event (site_id, id);
+create index feed_event_site_idx on sync.feed_event (site_id, id) where site_id is not null;
+create index feed_event_party_idx on sync.feed_event (party_id, id);
 create index feed_event_created_idx on sync.feed_event (created_at);
 
 -- Pages of a manifest until all pages of one snapshot have arrived (CANON.md §7.3).

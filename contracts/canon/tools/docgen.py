@@ -77,7 +77,7 @@ def rows(schema, prefix=""):
         if p.get("type") == "array" and isinstance(p.get("items"), dict):
             extra += [f"items {x}" for x in limits(p["items"])]
         limits_text = "; ".join(extra)
-        meaning = (desc + " " + limits_text.capitalize() if desc.endswith(".") else "; ".join(x for x in [desc, limits_text] if x)) if limits_text else desc
+        meaning = (desc + " " + limits_text[:1].upper() + limits_text[1:] if desc.endswith(".") else "; ".join(x for x in [desc, limits_text] if x)) if limits_text else desc
         yield path, type_of(p), "yes" if name in req else "", meaning.strip()
         if p.get("type") == "object" and "properties" in p:
             yield from rows(p, path + ".")

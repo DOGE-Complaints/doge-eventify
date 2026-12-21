@@ -482,7 +482,7 @@ The hub's answer to a write: one result per resource. Shared by REST and MCP.
 | `results[].hub_id` | `hub_id` |  |  |
 | `results[].record_version` | `record_version` |  | Version the hub now holds. |
 | `results[].errors` | list of object |  |  |
-| `results[].errors[].code` | string | yes | Stable error code (CANON.md §8.2). Pattern `^[a-z][a-z0-9_]+$` |
+| `results[].errors[].code` | string | yes | Stable error code (CANON.md §8.2). Pattern `^[A-Z][A-Z0-9_]+$` |
 | `results[].errors[].path` | string |  | JSON Pointer to the field. |
 | `results[].errors[].message` | string | yes |  |
 | `results[].pending_references` | list of object |  |  |
