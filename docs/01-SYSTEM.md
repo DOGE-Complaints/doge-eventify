@@ -125,7 +125,7 @@ All three inputs go through the same ingest path and the same canon validation, 
 | D-08 | No booking or client personal data in the hub. | Data minimisation; the provider is the controller of its clients' data. |
 | D-09 | Contract first: one versioned canon (JSON Schema) is followed by the plugin, the REST ingest, MCP and the hub form. | The plugin (PHP) and the hub (Elixir) are separate implementations; the canon and its shared fixtures are the guard against drift. |
 | D-10 | Many hubs: a plugin can connect to several hubs (a list in its settings, one site key per hub); any operator can run a hub. | Providers are not tied to one operator; DOGE identity works the same in every hub. |
-| D-11 | doge-identity is the OAuth provider for hubs and for booking on provider sites; it implements the platform side of the wallet challenge; doge-connector is the identity agent. Hubs validate doge-identity tokens and keep local users and roles. | One identity for all places; each place decides its own roles. |
+| D-11 | doge-identity is the OAuth provider for hubs and for booking on provider sites; it implements the platform side of the wallet challenge; doge-connector is the identity agent. Hubs validate doge-identity tokens and keep local users and roles. A person registers only through the DOGE passport, then signs in with a passkey or DOGE; no e-mail; recovery by a DOGE signature; important actions need a DOGEstonia confirmation ([05-AUTH.md](05-AUTH.md)). | One identity for all places; each place decides its own roles. |
 | D-12 | An agent is not a role: it acts for a provider with a delegated agent token (narrower scopes, agent client id). | No duplicated permissions; every agent action is attributable. |
 | D-13 | Participant features in v1: sign-in with the DOGE passport, favourites, follows (providers, topics), recommendations from the profile taxonomy. No reviews. | The hub cannot confirm attendance without a new flow of client data from sites; reviews wait for confirmation through the portable profile. |
 | D-14 | The portable profile lives on DOGE OS (smart contract) and Arweave (JSON); the hub stores only a dated snapshot. Its design is a separate process. | Out of this project's focus; the hub only consumes it. |
@@ -188,8 +188,8 @@ Stated here as requirements; details are in AUTH and BRIDGE.
 
 | System | The hub requires |
 |---|---|
-| doge-identity | OAuth / OIDC provider with discovery and asymmetric signing keys (JWKS), so hubs and Supabase can validate its tokens; the platform side of the wallet challenge for doge-connector; issue and revoke site keys and agent tokens; return identity, verification status and the portable profile to a hub. |
-| doge-connector | Sign a doge-identity challenge for sign-in to a hub and for onboarding on provider sites (doge-identity listed in its platform catalog). |
+| doge-identity | OAuth / OIDC provider with discovery and asymmetric signing keys (JWKS), so hubs and Supabase can validate its tokens; the platform side of the wallet challenge for doge-connector; issue and revoke site keys and agent tokens; return identity, verification status and the portable profile to a hub; back-channel confirmations of important actions (CIBA) and back-channel logout. Full list: [05-AUTH.md](05-AUTH.md) §12. |
+| doge-connector | Sign a doge-identity challenge for sign-in to a hub and for onboarding on provider sites (doge-identity listed in its platform catalog); push confirmations of important actions with a control code, like Smart-ID ([05-AUTH.md](05-AUTH.md) §7). |
 | eventify-me 2.0 | Follow the canon; push changes and availability summaries; run reconciliation; keep one site key per hub; never send client data. |
 | Portable profile process | A readable profile (reputation, taxonomy) for a DOGE identity, with a version or date. |
 

@@ -131,7 +131,8 @@ as $$ begin new.updated_at := now(); return new; end $$;
 
 create table party.local_user (
   id                  uuid primary key,
-  identity_sub        text unique,               -- subject from doge-identity; null after anonymisation
+  identity_sub        text unique,               -- pairwise subject from doge-identity; null after anonymisation
+  auth_user_id        uuid unique,               -- Supabase Auth user created by the hub (05-AUTH.md §4); null after anonymisation
   display_name        text,
   verification_status text not null default 'unverified'
                       check (verification_status in ('unverified', 'verified')),
@@ -144,6 +145,39 @@ create table party.local_user (
   check (status = 'anonymised' or identity_sub is not null)
 );
 comment on table party.local_user is 'The hub''s own user, created from a DOGE identity (DOGE passport flow).';
+
+-- Passkeys of a user (WebAuthn, 05-AUTH.md §5). The hub is the relying party; no other sign-in secret exists.
+create table party.passkey (
+  id              uuid primary key,
+  user_id         uuid not null references party.local_user (id) on delete cascade,
+  credential_id   bytea not null unique,
+  public_key      bytea not null,                -- COSE key
+  sign_count      bigint not null default 0 check (sign_count >= 0),
+  aaguid          uuid,
+  transports      text[] not null default '{}',
+  backup_eligible boolean not null,              -- synced passkey (WebAuthn BE flag)
+  label           text check (length(label) <= 60),
+  created_at      timestamptz not null default now(),
+  last_used_at    timestamptz,
+  revoked_at      timestamptz
+);
+create index passkey_user_idx on party.passkey (user_id) where revoked_at is null;
+
+-- Server-side sessions behind the session cookie (05-AUTH.md §6): revocable, one row per browser.
+create table party.user_session (
+  id              uuid primary key,
+  user_id         uuid not null references party.local_user (id) on delete cascade,
+  token_sha256    text not null unique check (token_sha256 ~ '^[0-9a-f]{64}$'),
+  auth_method     text not null check (auth_method in ('passkey', 'doge')),
+  identity_sid    text,                          -- doge-identity session id, for back-channel logout
+  created_at      timestamptz not null default now(),
+  last_seen_at    timestamptz not null default now(),
+  expires_at      timestamptz not null,
+  revoked_at      timestamptz,
+  check (expires_at > created_at)
+);
+create index user_session_user_idx on party.user_session (user_id) where revoked_at is null;
+create index user_session_sid_idx on party.user_session (identity_sid) where identity_sid is not null;
 
 create table party.role_assignment (
   id          uuid primary key,
@@ -193,6 +227,30 @@ create table party.agent_client (
   revoked_at   timestamptz
 );
 create index agent_client_party_idx on party.agent_client (party_id);
+
+-- DOGEstonia confirmations of important actions (05-AUTH.md §7): a control code in the hub, the same code and
+-- the action in doge-connector, a wallet signature; doge-identity returns a signed result (CIBA).
+create table party.confirmation (
+  id              uuid primary key,
+  user_id         uuid not null references party.local_user (id) on delete cascade,
+  session_id      uuid references party.user_session (id) on delete set null,
+  action          text not null check (action in ('publish', 'site_connect', 'site_address', 'site_key_rotate',
+                                                  'agent_consent', 'agent_publish', 'party_owner', 'party_delete',
+                                                  'role_grant', 'passkey_add', 'account_delete')),
+  party_id        uuid references party.party (id) on delete set null,
+  details         jsonb not null default '{}' check (jsonb_typeof(details) = 'object'),
+  control_code    text not null check (control_code ~ '^[0-9]{4}$'),
+  auth_req_id     text unique,                   -- CIBA request id at doge-identity
+  state           text not null default 'pending' check (state in ('pending', 'confirmed', 'rejected', 'expired')),
+  result_jwt_sha256 text check (result_jwt_sha256 ~ '^[0-9a-f]{64}$'),
+  created_at      timestamptz not null default now(),
+  expires_at      timestamptz not null,
+  decided_at      timestamptz,
+  valid_until     timestamptz,                   -- window for actions of the same kind in the same session
+  check ((state in ('confirmed', 'rejected')) = (decided_at is not null)),
+  check ((state = 'confirmed') = (valid_until is not null))
+);
+create index confirmation_user_idx on party.confirmation (user_id, created_at);
 
 -- ---------------------------------------------------------------------------
 -- sync (sites first: canon tables reference them)
@@ -1050,6 +1108,12 @@ begin
 
   delete from sync.manifest_page where received_at < now() - interval '7 days';
   get diagnostics n = row_count; target := 'sync.manifest_page'; deleted := n; return next;
+
+  delete from party.user_session where expires_at < now() - interval '30 days';
+  get diagnostics n = row_count; target := 'party.user_session'; deleted := n; return next;
+
+  delete from party.confirmation where created_at < now() - interval '24 months';
+  get diagnostics n = row_count; target := 'party.confirmation'; deleted := n; return next;
 
   delete from sync.site_verification where verified_at is null and expires_at < now() - interval '7 days';
   get diagnostics n = row_count; target := 'sync.site_verification'; deleted := n; return next;

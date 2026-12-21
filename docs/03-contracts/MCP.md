@@ -55,7 +55,7 @@ sequenceDiagram
 ```
 
 - **Resource metadata:** `GET /.well-known/oauth-protected-resource` names doge-identity as the authorization server and lists the three scopes. A request without a valid token to a tool that needs one answers `401` with `WWW-Authenticate` pointing to it.
-- **Consent is in the hub**, because roles in parties are local to the hub. The member picks one party they are owner or manager of, and ticks what the agent may do: read own records, write drafts (always together), and optionally publish. The scopes granted are the intersection of what the client asked for and what was ticked.
+- **Consent is in the hub**, because roles in parties are local to the hub. The member picks one party they are owner or manager of, and ticks what the agent may do: read own records, write drafts (always together), and optionally publish. The scopes granted are the intersection of what the client asked for and what was ticked. Consent, and later granting publishing, needs a DOGEstonia confirmation ([05-AUTH.md](../05-AUTH.md) §7).
 - **AgentClient** (`party.agent_client`): `client_id` from doge-identity, party, scopes, status, the member who consented. One agent client acts for one party; another party needs another consent.
 - **Revocation:** a button in the cabinet sets the client to `revoked`; the hub refuses its tokens at once, whatever their lifetime. Removing the member who consented does not revoke it; the cabinet shows who did.
 - **Audit:** every write records `client_id` and the consenting member (`ContentVersion` and decisions), so the cabinet shows which agent changed what.

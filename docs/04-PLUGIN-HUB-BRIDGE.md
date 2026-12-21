@@ -57,7 +57,7 @@ sequenceDiagram
   P->>H: first manifest, then the queue
 ```
 
-- **Who may connect:** a hub user who passed the DOGE passport step and is owner or manager of the party (`05-AUTH.md`). A site belongs to one party in a hub.
+- **Who may connect:** a hub user who passed the DOGE passport step and is owner or manager of the party ([05-AUTH.md](05-AUTH.md)), and confirms the connection with a DOGEstonia confirmation (05-AUTH.md §7). A site belongs to one party in a hub.
 - **Challenge file:** `{"hub": "<hub base URL>", "challenge": "<random 32 bytes, base64url>"}`, served over HTTPS from the site's own address (same scheme, host and port as `base_url`). The hub fetches it once, without following redirects to another host, with a 10-second timeout, and compares the challenge hash. The challenge is valid 1 hour.
 - **DNS fallback:** a TXT record `_eventify.<host>` with the challenge, for sites that cannot serve the file. Checked by the hub's resolver.
 - **Recorded:** `sync.site_verification` holds the attempt (hash only); `sync.site` keeps `verification_method` and `verified_at`; `sync.hub_connection` keeps `site_key_id` and the mode (`live` or `sandbox`).
@@ -67,7 +67,7 @@ sequenceDiagram
 - The plugin makes an **EC P-256 key pair** with openssl when it connects to a hub. The private key is stored in the WordPress options, encrypted with a key derived from the site's salts; it never leaves the site.
 - The hub registers the **public key** with doge-identity as the site's client; the hub keeps only `site_key_id`.
 - **Tokens:** the plugin asks doge-identity for a token with a JWT signed by the private key (`private_key_jwt`), audience = this hub, scopes `canon:write canon:read_own`. Token lifetime and claims are in `05-AUTH.md`.
-- **Rotation:** a button in the plugin makes a new pair and sends the new public key in a request signed with the old key; the old key stays valid 7 days. The operator can revoke a key at once (`hub_connection.status = revoked`).
+- **Rotation:** a button in the plugin makes a new pair and sends the new public key in a request signed with the old key; a party owner or manager approves it in the cabinet with a DOGEstonia confirmation; the old key stays valid 7 days. The operator can revoke a key at once (`hub_connection.status = revoked`).
 - A database leak of the hub or of doge-identity reveals no key that can write.
 
 ## 5. Sending and reading
@@ -142,7 +142,7 @@ After each complete manifest the hub writes one `drift_report` to the feed (REST
 - A suspended party or site (governance) hides the records too, but does not start the 30 days.
 
 ## 9. Changing the address
-- In the cabinet: **change site address**, with a new domain check for the new `base_url` (§3).
+- In the cabinet: **change site address**, with a new domain check for the new `base_url` (§3) and a DOGEstonia confirmation.
 - `site_id`, every `external_id` and every record stay; nothing is resent or moderated again because of the move.
 - Booking links are the plugin's: it sends them with the new address in its next changes; a manifest with hash differences shows what is left.
 - The old address is kept in the audit log.
