@@ -1,7 +1,7 @@
 # 02c · Search
 
-**Status:** Draft · **Updated:** 2026-12-18
-**Sources:** decisions agreed on 2026-12-17 and 2026-12-18 (§2); [HUB-SCHEMA.md §8](HUB-SCHEMA.md#8-search-layer) (tables); [DATA-MODEL.md](DATA-MODEL.md) (entities); EstNLTK on PyPI (Estonian morphology, dual licence GPL 2.0 / Apache 2.0); Supabase Queues documentation (pgmq); pgvector 0.8 and Postgres 17 checked in the Supabase image `supabase/postgres:17.6.1.075`.
+**Status:** Draft · **Updated:** 2026-12-21
+**Sources:** decisions agreed on 2026-12-17 and 2026-12-18 (§2); [HUB-SCHEMA.md §8](HUB-SCHEMA.md#8-search-layer) (tables); [DATA-MODEL.md](DATA-MODEL.md) (entities); Snowball 3.0 Estonian stemmer (also in the PostgreSQL source tree, not yet in Postgres 17); Oban, ReqLLM, ex_embed and Bumblebee documentation (Elixir stack, D-01 and D-16 in 01-SYSTEM); pgvector 0.8 and Postgres 17 checked in the Supabase image `supabase/postgres:17.6.1.075`.
 
 How a hub finds, ranks and recommends offerings. The tables are in HUB-SCHEMA.md; this document covers what is written into them, how a query is answered, how quality is measured and how the embedding model is chosen.
 
@@ -19,15 +19,15 @@ How a hub finds, ranks and recommends offerings. The tables are in HUB-SCHEMA.md
 |---|---|
 | S-01 | **Hybrid retrieval**: lexical (full text + trigrams) and vector, fused by reciprocal rank fusion (RRF). |
 | S-02 | **Filters first**, then exact vector distance on the filtered candidates; HNSW only for queries without filters. |
-| S-03 | **Estonian lemmatisation in the application** with EstNLTK (Vabamorf) for offering texts and queries; Russian and English use the Postgres stemmers. |
+| S-03 | **Estonian stemming in the application** with the Snowball Estonian stemmer, built into the Elixir hub as a native function, for offering texts and queries; Russian and English use the Postgres stemmers. Vabamorf lemmatisation (C++, called as an external program) is an upgrade if stage A shows Estonian queries clearly behind the others. |
 | S-04 | **Explicit time limits and location in the query get the highest priority**: they become hard filters and are never relaxed silently. |
 | S-05 | **At most 3 offerings of one provider in the first 10 results**, chosen to show the provider's range as widely as possible; the rest move down, not out. |
 | S-06 | Without a text query results are ordered by date; with text, by relevance, with a switch to date. |
 | S-07 | **AI query parsing on by default**, switchable per hub: strict JSON output of filters only, 800 ms time limit, rule-based fallback. |
 | S-08 | **Participant recommendations are content-based only** in v1 (profile interests, follows, favourites); no behavioural "people also saved". |
 | S-09 | **Read-only `search_offerings` tool in MCP** with the same filters and ranking, public data only. |
-| S-10 | Lexical part of the search layer is updated **in the write transaction**; embeddings are computed **asynchronously** through Supabase Queues (pgmq). |
-| S-11 | **The embedding model is chosen by measurement** among three candidates, including one open model a hub can run itself. |
+| S-10 | Lexical part of the search layer is updated **in the write transaction**; embeddings are computed **asynchronously** as Oban jobs. |
+| S-11 | **Every popular embedding and AI provider is available through adapters; each hub owner chooses**, guided by the evaluation run for every adapter. The project's own default is chosen by measurement among three candidates, including one open model that runs inside the hub. |
 | S-12 | **Evaluation in two stages**: A — synthetic set covering every scenario, for debugging; B — a real Tallinn sample collected from provider sites, for demonstration. |
 | S-13 | Targets: p95 ≤ 300 ms without AI parsing, ≤ 1.2 s with it; nDCG@10 ≥ 0.7; cross-language gap ≤ 0.1 (**Assumption:** thresholds revised after the first measurement). |
 | S-14 | Query log 90 days, without user, session or IP. |
@@ -37,7 +37,7 @@ How a hub finds, ranks and recommends offerings. The tables are in HUB-SCHEMA.md
 ```mermaid
 flowchart TB
   subgraph write["Write path"]
-    w1["Accepted write<br/>(event, instance, price, terms,<br/>hosts, venue, availability)"] --> w2["Normalise text per language<br/>(et: lemmas; ru, en: stemmers)"]
+    w1["Accepted write<br/>(event, instance, price, terms,<br/>hosts, venue, availability)"] --> w2["Normalise text per language<br/>(et: Snowball stems; ru, en: Postgres stemmers)"]
     w2 --> w3["Upsert search.offering_doc<br/>and search.instance_window<br/>(same transaction)"]
     w3 --> w4["Enqueue embedding job<br/>if content_hash changed"]
     w4 --> w5["Worker: embed with the active model<br/>→ search.embedding"]
@@ -79,14 +79,14 @@ An event that stops being visible loses its rows in the same transaction as the 
 
 | Language | Indexing | Query |
 |---|---|---|
-| `et` | EstNLTK (Vabamorf) lemmas of every word, then `to_tsvector('simple', unaccent(lemmas))`; compound words also indexed by their parts when Vabamorf splits them | the same lemmatisation |
+| `et` | Snowball Estonian stem of every word, computed in the hub, then `to_tsvector('simple', unaccent(stems))` | the same stemming |
 | `ru` | `to_tsvector('russian', …)` | `websearch_to_tsquery('russian', …)` |
 | `en` | `to_tsvector('english', …)` | `websearch_to_tsquery('english', …)` |
 | other | `to_tsvector('simple', unaccent(…))` | same |
 
 - The language of a **query** is often unclear (short, mixed). The query is normalised for the UI language and for the detected language, and the two `tsquery` are combined with OR.
 - Trigrams on `title` catch typos and proper names in any language (venue names, host names, "Kultuurikatel").
-- Postgres 17 has no Estonian configuration; custom dictionary files are not assumed to be loadable in hosted Supabase. Lemmatisation in the application avoids both problems and runs in the same Python process.
+- Postgres 17 has no Estonian configuration; custom dictionary files are not assumed to be loadable in hosted Supabase. Stemming in the application avoids both problems. The Snowball Estonian stemmer is in the PostgreSQL source tree; when the hub's Supabase Postgres ships an `estonian` configuration, stemming can move into the database without changing the index format. Stemming is coarser than lemmatisation; trigrams and the vector path cover the difference, and stage A measures it.
 
 ### 4.3 Embeddings
 
@@ -99,7 +99,7 @@ An event that stops being visible loses its rows in the same transaction as the 
 | party, host | `profile` | name and bio, for follow suggestions |
 
 - `content_hash` = sha256 of the exact embedded text. A write enqueues a job only for rows whose hash changed.
-- Jobs go to a pgmq queue `search_embed` (Supabase Queues). The worker reads in batches, calls the active model, writes `search.embedding`, deletes the message. Failed messages are retried with back-off; after 5 attempts they go to `search_embed_dead` and appear in the operator dashboard.
+- Each changed subject becomes an Oban job, unique per (subject, `content_hash`), so the same text is never queued twice. Jobs run in a queue per provider whose concurrency matches the provider's rate limit; the worker embeds in batches, writes `search.embedding` and finishes. Failed jobs are retried with back-off; after 5 attempts they are `discarded` and appear in the operator dashboard.
 - Until its embedding is ready an offering is found by the lexical path only.
 - A full rebuild (new model, changed card template) enqueues every subject; the old vectors keep serving until the new model is switched on (§9).
 
@@ -199,7 +199,18 @@ A read-only tool `search_offerings` takes the filter document of §5.2 directly 
 ## 9. Embedding model
 
 ### 9.1 Candidates and criteria
-Three candidates are compared on the evaluation set (§10):
+Providers are reached through one embedding interface of the hub (embed texts, dimension, batch size, input limit) with these adapters:
+
+| Group | Providers |
+|---|---|
+| Through ReqLLM | OpenAI, Azure OpenAI, Google Gemini / Vertex, Mistral, Amazon Bedrock |
+| Own adapters on Req | Cohere, Voyage, Jina |
+| OpenAI-compatible API (one adapter) | Together, Fireworks, DeepInfra, OpenRouter, self-hosted vLLM or TEI, LM Studio, Ollama |
+| Inside the hub (no external call) | BGE-M3, multilingual-e5-large through ex_embed (ONNX Runtime) or Bumblebee (Nx) |
+
+The hub owner sets provider, model and key in `search.yaml`. Stage A of the evaluation (§10) runs for every configured adapter and prints quality, cost, latency and where queries go, so the owner chooses with data. **Assumption:** each API model listed can return 1024 dimensions (native or by shortening); checked per provider at implementation. Chat models for moderation and query parsing use the same pattern: one interface over ReqLLM, provider chosen by the owner.
+
+For the project's own default, three candidates are compared:
 
 | Candidate | Why |
 |---|---|
@@ -265,7 +276,7 @@ Collected from public websites of Tallinn providers by an AI scraper driven by a
 
 ## 12. Changes to other documents
 
-- **HUB-SCHEMA.md:** no table changes. The embedding queue is the pgmq queue `search_embed`, created by a migration with `pgmq.create('search_embed')`; pgmq keeps its tables in its own schema, closed to the Data API like the rest.
+- **HUB-SCHEMA.md:** no table changes in the domain schemas. Embedding jobs live in Oban's own tables (schema `oban`, HUB-SCHEMA §9).
 - **MCP.md:** the `search_offerings` tool (§8).
 - **CANON.md:** the filter document of §5.2 is shared by MCP and the REST search endpoint.
 
@@ -277,5 +288,7 @@ Collected from public websites of Tallinn providers by an AI scraper driven by a
 | Legal check of collecting and showing provider entries in the demo | Before the demo |
 | Thresholds of S-13 | Revised after the first measurement |
 | Candidate list in §9.1 | Refreshed at comparison time |
-| pgmq enabled in the hub's Supabase project | Assumption (Supabase Queues are available on Postgres 15.6.1.143 and later) |
+| A maintained Snowball Estonian stemmer for the native function (Rust crate or the Snowball C code) | Checked at implementation |
+| Vabamorf: build as an external program and its licence | Checked only if stage A asks for it |
+| Oban notifications through Supabase (session connection or Erlang cluster) | Assumption (HUB-SCHEMA §10) |
 | Default radii and boost weights | Tuned on stage A |

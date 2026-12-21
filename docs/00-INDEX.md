@@ -1,8 +1,8 @@
 # doge-eventify — documentation index
 
-**Status:** Draft (stage 0) · **Branch:** `Zeya888` · **Updated:** 2026-12-16
+**Status:** Draft (stage 0) · **Branch:** `Zeya888` · **Updated:** 2026-12-21
 
-doge-eventify is a multi-provider hub for **events and services**. It is written in Python on Supabase (cloud). Providers publish their offerings from their own WordPress sites (plugin **eventify-me 2.0**) or through MCP. Visitors find offerings with vector search, and every booking happens **on the provider's site**. Identity comes from **doge-identity** (OAuth provider) and **doge-connector** (identity agent, web3 wallet).
+doge-eventify is a multi-provider hub for **events and services**. It is written in Elixir (Phoenix) on Supabase (cloud), one codebase for every hub. Providers publish their offerings from their own WordPress sites (plugin **eventify-me 2.0**) or through MCP. Visitors find offerings with vector search, and every booking happens **on the provider's site**. Identity comes from **doge-identity** (OAuth provider) and **doge-connector** (identity agent, web3 wallet).
 
 The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here depends on its code.
 
@@ -21,6 +21,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | 04 | `04-PLUGIN-HUB-BRIDGE.md` | every point where plugin and hub can drift apart or be attacked, with the defence | Planned |
 | 05 | `05-AUTH.md` | doge-identity as OAuth provider, doge-connector as identity agent, the DOGE passport flow, local users and roles, MCP auth | Planned |
 | 06 | `06-RISK-REGISTER.md` | all `DRIFT-xx` and `SEC-xx` items in one table with status | Planned |
+| 07 | `07-FEDERATION.md` | node registry, node manifest (Arweave) and smart contract, trust between hubs, conformance and exclusion | Planned |
 
 **Reading order:** 00 → 01 → 02a → 03a → 04 → 05; the other documents are reference material.
 **Out of scope:** the plugin's own MySQL schema (owned by the plugin project), the portable profile's data model (a separate process on DOGE OS and Arweave), the internals of doge-identity and doge-connector (this repo states only what the hub requires from them).

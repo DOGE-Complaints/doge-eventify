@@ -27,7 +27,7 @@ Drift between the plugin and the hub is the most vulnerable point of the system,
 | C-06 | **References by the source's own `external_id`.** Places travel as data; a hub `venue_id` may be added after the venue link is active. A reference to a resource not yet received makes the document **pending**, not rejected. |
 | C-07 | **Value formats:** money as decimal strings with an ISO 4217 currency; moments RFC 3339 with offset plus an IANA zone; text as language maps with `original_language`; long text in a Markdown subset, HTML rejected; media by URL with limits. |
 | C-08 | **Receipts** with a result per resource: status, hub id, errors with JSON Pointer paths, references still pending, decisions of the hub. Shared by REST and MCP. |
-| C-09 | **Schemas live in this repository**, in `contracts/canon/v1/`, with examples and a checker. The hub generates its models from them; the plugin uses the same files. A separate package follows when a third consumer appears. |
+| C-09 | **Schemas live in this repository**, in `contracts/canon/v1/`, with examples and a checker. The hub (Elixir, in this repository) validates documents with JSV against these same files; the plugin uses the same files. A separate package follows when a third consumer appears. |
 | C-10 | **Search filters** are part of the canon, shared by MCP and the REST search endpoint. |
 
 ## 3. Resources
@@ -155,7 +155,7 @@ Allowed: paragraphs, line breaks, **bold**, *italic*, bullet and numbered lists 
 - A **tombstone** removes a resource; its `record_version` must be higher than the last one. The row stays in the hub as removed (HUB-SCHEMA §7.1). The `external_id` of a removed resource is never reused: a later document with it gives `TOMBSTONED`.
 - Removing an offering removes its instances; cancelling an instance (`status = cancelled`) keeps it visible as cancelled.
 - A **manifest** lists, per resource type, every `external_id` the source holds, with its `record_version` and the `sha256` of the last document sent. The hub compares only after all pages of one `generated_at` have arrived.
-- **Hash:** sha256 of the UTF-8 bytes of the document serialised with keys sorted, no insignificant whitespace and no escaping of non-ASCII characters. Because the canon contains only integer numbers, this equals RFC 8785 (JSON Canonicalization Scheme). For instances the hash covers the instance object, not the batch. In Python: `json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`.
+- **Hash:** sha256 of the UTF-8 bytes of the document serialised with keys sorted, no insignificant whitespace and no escaping of non-ASCII characters. Because the canon contains only integer numbers, this equals RFC 8785 (JSON Canonicalization Scheme). For instances the hash covers the instance object, not the batch. Reference implementations must give identical bytes: the hub (Elixir) sorts map keys recursively before encoding (Elixir maps do not guarantee key order); the repository check uses `json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`. A shared example with its expected hash belongs to the examples (to be added with the hub code).
 - A resource missing from a manifest is **not deleted**; it is reported as drift. What follows is defined in `04-PLUGIN-HUB-BRIDGE.md`.
 
 ## 8. Receipts
@@ -245,7 +245,7 @@ python3 -I contracts/canon/tools/docgen.py v1 docs/03-contracts/CANON.md
 
 Current result: 11 schemas, 12 valid examples accepted, 31 invalid cases rejected. The invalid cases cover: unknown field, HTML, money as a number or with three decimals, moments without offset, unsupported major, slot types missing or misplaced, booking link rules, prices of a published offering, fork rules, free and range amounts, packages and subscriptions, lead host count, meeting links, private address without public area, coordinates as numbers or out of range, empty batches and language maps, language tags, tombstones, receipts and search limits.
 
-**Plan for consumers:** the hub generates Pydantic models from these files in its build and runs `check.py` in CI; the plugin uses the same files in its own repository (its choice how). A change to a schema without an example, or an example that no longer passes, fails the build.
+**Plan for consumers:** the hub loads these files at start and validates every document with JSV (JSON Schema 2020-12, through Oaskit for REST and directly for MCP). When the Elixir project of the hub appears in this repository, `check.py` is replaced by a mix task that uses JSV, so CI and the hub validate with one library. Until then `check.py` (Python `jsonschema`) is the repository's check; it is tooling, not part of the hub. The plugin uses the same files in its own repository (its choice how). A change to a schema without an example, or an example that no longer passes, fails the build.
 
 ## 12. Field reference
 

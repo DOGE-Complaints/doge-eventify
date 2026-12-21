@@ -1,6 +1,6 @@
 # 01 · System
 
-**Status:** Draft · **Updated:** 2026-12-17
+**Status:** Draft · **Updated:** 2026-12-21
 **Sources:** decisions agreed in the architecture discussion (2026-12-16/17); [`doge-wallet-connector`](https://github.com/DOGE-Complaints/doge-wallet-connector) `dev` @ `e250068` (platform challenge contract, platform catalog); [`doge-identity-service`](https://github.com/DOGE-Complaints/doge-identity-service) `dev` @ `e87c4fc` (Supabase Auth, `GET /me`, OAuth server); Supabase docs on third-party auth. Terms: [00-INDEX.md §2](00-INDEX.md#2-glossary).
 
 This document describes the whole system at the level of components, boundaries and data ownership. Fields, contracts and risks are in the documents it links to.
@@ -69,12 +69,12 @@ flowchart LR
     UI["provider cabinet<br/>(web form)"]
   end
 
-  subgraph APP["Hub application (Python)"]
+  subgraph APP["Hub application (Elixir / Phoenix)"]
     ING["ingest API<br/>validate against canon,<br/>versions, idempotency"]
     MCP["MCP server"]
-    WEB["web app<br/>search, showcase, cabinet"]
+    WEB["web app (LiveView)<br/>search, showcase, cabinet"]
     PUB["public API<br/>search, offering card"]
-    IDX["indexer<br/>embeddings, search fields"]
+    IDX["indexer (Oban jobs)<br/>embeddings, search fields"]
     MED["media fetcher<br/>download, check, store"]
   end
 
@@ -115,7 +115,7 @@ All three inputs go through the same ingest path and the same canon validation, 
 
 | # | Decision | Why |
 |---|---|---|
-| D-01 | doge-eventify is written from scratch in Python on Supabase. The 2018 Laravel snapshot (branch `main`) is a reference only. | Phase 2 is a new product, not an upgrade. |
+| D-01 | doge-eventify is written from scratch in **Elixir (Phoenix)** on Supabase: web front end (LiveView), REST, MCP, ingest, AI calls and background jobs in one application, no Python. One codebase in this repository serves every hub; each operator deploys it. The 2018 Laravel snapshot (branch `main`) is a reference only. | Phase 2 is a new product, not an upgrade. One language for the whole hub keeps models and checks in one place; the BEAM fits many connections and background work. |
 | D-02 | One `event` entity for events and services, discriminator `kind = event \| service`. | One model for search, contracts and the plugin; kind decides which fields apply. |
 | D-03 | An instance is always concrete (date, start, duration, place). Availability windows exist only in the UI; generated instances keep a reference to their slot type. | Booking, search and sync work on concrete slots; no recurrence rules to keep in step on two sides. |
 | D-04 | Booking happens only on the provider site; the hub links to it (`booking_mode = site`). Offerings without a site use `external_link` or `none`. | One owner per slot: no double booking, client data stays with the provider. |
@@ -123,13 +123,15 @@ All three inputs go through the same ingest path and the same canon validation, 
 | D-06 | The plugin pushes an availability summary when bookings change; the hub never calls provider sites. | No outbound requests to thousands of third-party sites (SSRF, load, uptime); the site has the final word anyway. |
 | D-07 | The hub keeps a copy of offering text and its own copy of media (downloaded and checked at ingest). | Embeddings and the showcase need the text; the showcase must work when a site is down; downloads happen in one controlled place. |
 | D-08 | No booking or client personal data in the hub. | Data minimisation; the provider is the controller of its clients' data. |
-| D-09 | Contract first: one versioned canon (JSON Schema) is followed by the plugin, the REST ingest, MCP and the hub form. | The plugin (PHP) and the hub (Python) are separate implementations; the canon and its shared fixtures are the guard against drift. |
+| D-09 | Contract first: one versioned canon (JSON Schema) is followed by the plugin, the REST ingest, MCP and the hub form. | The plugin (PHP) and the hub (Elixir) are separate implementations; the canon and its shared fixtures are the guard against drift. |
 | D-10 | Many hubs: a plugin can connect to several hubs (a list in its settings, one site key per hub); any operator can run a hub. | Providers are not tied to one operator; DOGE identity works the same in every hub. |
 | D-11 | doge-identity is the OAuth provider for hubs and for booking on provider sites; it implements the platform side of the wallet challenge; doge-connector is the identity agent. Hubs validate doge-identity tokens and keep local users and roles. | One identity for all places; each place decides its own roles. |
 | D-12 | An agent is not a role: it acts for a provider with a delegated agent token (narrower scopes, agent client id). | No duplicated permissions; every agent action is attributable. |
 | D-13 | Participant features in v1: sign-in with the DOGE passport, favourites, follows (providers, topics), recommendations from the profile taxonomy. No reviews. | The hub cannot confirm attendance without a new flow of client data from sites; reviews wait for confirmation through the portable profile. |
 | D-14 | The portable profile lives on DOGE OS (smart contract) and Arweave (JSON); the hub stores only a dated snapshot. Its design is a separate process. | Out of this project's focus; the hub only consumes it. |
 | D-15 | Each hub has its own Supabase cloud project, separate from doge-identity's project. **Assumption:** the hub application is hosted on Railway like the other DOGEstonia services. | Separate data and keys per service; any operator can reproduce the setup. |
+| D-16 | Libraries of the hub: Phoenix LiveView (web), Oaskit + JSV (OpenAPI 3.1, JSON Schema 2020-12 validation of the canon), Anubis MCP (MCP server, Streamable HTTP), Ecto + pgvector + geo_postgis (database), Oban (background jobs and schedules), ReqLLM plus the hub's own adapters (AI and embedding providers, chosen by each hub owner). | Every part of the hub has a maintained Elixir library; young libraries (Anubis MCP) are pinned and wrapped in the hub's own modules. |
+| D-17 | Federation trust is checked at the boundary: whatever a hub sends to other hubs carries signatures it cannot forge (DOGE passport tokens of people, wallet signatures of providers). A node registry (manifest on Arweave, smart contract on DOGE OS) lists the nodes; reproducible builds, a start-up self-check and external conformance tests make deviations visible; hardware attestation is a later, optional tier. | No remote server can be proven to run given code by cryptography alone; a hub that skips the DOGE passport step can only isolate itself. Detail in `07-FEDERATION.md`. |
 
 ## 6. Main flows
 
@@ -139,7 +141,7 @@ Each flow is described in detail in the document named in the last column.
 |---|---|---|
 | Publish from the plugin | Provider saves an offering or generates slots → plugin pushes the change with its external id and record version to each connected hub → hub validates, stores, re-indexes. | REST, BRIDGE |
 | Availability update | A booking on the site changes free places → plugin pushes a new availability summary. | REST, BRIDGE |
-| Reconciliation | Periodically the plugin sends the full list of its records and versions; the hub repairs missed changes and removes what is gone. | REST, BRIDGE |
+| Reconciliation | Periodically the plugin sends a manifest of its records, versions and hashes; the hub asks for what it missed and reports what is missing as drift, never deleting on its own (CANON C-05). | REST, BRIDGE |
 | Publish through MCP | Agent with a delegated token creates or changes an offering of its provider → same ingest → moderation where required. | MCP |
 | Publish from the hub form | Provider creates an offering without a site in the hub cabinet (`source = hub`, `booking_mode` = `external_link` or `none`). | DATA-MODEL, REST |
 | Search and go to booking | Visitor searches → hub ranks offerings (vector + full text + filters) → offering card → "book" opens the provider site. | SEARCH, REST |
@@ -193,6 +195,6 @@ Stated here as requirements; details are in AUTH and BRIDGE.
 
 ## 8. Open questions
 
-1. Which hub operator approves new operators, if any, and how a plugin discovers hubs (manual list or a registry). Proposed for v1: manual list in plugin settings.
-2. Whether offerings from the hub form need moderation like agent offerings.
+1. ~~Which hub operator approves new operators and how a plugin discovers hubs.~~ Answered: a node registry with automatic listing on verifiable conditions and removal by the federation stewards on evidence (D-17, `07-FEDERATION.md`). A manual list in plugin settings stays possible.
+2. ~~Whether offerings from the hub form need moderation like agent offerings.~~ Answered: moderation applies to `mcp` and `hub` sources (DATA-MODEL §9).
 3. Hosting of the hub application (D-15 assumption).

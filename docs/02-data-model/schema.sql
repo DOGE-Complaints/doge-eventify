@@ -924,7 +924,7 @@ create table search.query_embedding_cache (
 );
 
 -- ---------------------------------------------------------------------------
--- Retention (run daily by a scheduled job, e.g. pg_cron: select util.purge_expired();)
+-- Retention (run daily by an Oban cron job of the hub application: select util.purge_expired();)
 -- ---------------------------------------------------------------------------
 create function util.purge_expired() returns table (target text, deleted bigint)
 language plpgsql
