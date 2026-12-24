@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doge:federation:v1:provider_statement",
+  "title": "Provider statement",
+  "description": "A provider's wallet says, with a doge-connector signature, that an organisation in a hub is theirs. Anyone can check it without trusting a node (07-FEDERATION.md §8).",
+  "type": "object",
+  "required": [
+    "statement_version",
+    "type",
+    "node_id",
+    "hub_url",
+    "party_id",
+    "address",
+    "chain_id",
+    "issued_at",
+    "expires_at",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "statement_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "type": {
+      "const": "provider_statement"
+    },
+    "node_id": {
+      "$ref": "urn:doge:federation:v1:node_manifest#/$defs/node_id"
+    },
+    "hub_url": {
+      "$ref": "urn:doge:canon:v1:common#/$defs/https_url"
+    },
+    "party_id": {
+      "$ref": "urn:doge:canon:v1:common#/$defs/hub_id"
+    },
+    "address": {
+      "$ref": "urn:doge:federation:v1:node_manifest#/$defs/evm_address"
+    },
+    "chain_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "issued_at": {
+      "$ref": "urn:doge:canon:v1:common#/$defs/datetime"
+    },
+    "expires_at": {
+      "$ref": "urn:doge:canon:v1:common#/$defs/datetime"
+    },
+    "signature": {
+      "description": "EIP-191 (personal_sign) signature of the statement text.",
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{130}$"
+    }
+  }
+}

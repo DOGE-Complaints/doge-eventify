@@ -12,7 +12,7 @@ The machine API of one hub: provider plugins send their data and follow what hap
 | Endpoints, limits, idempotency, change feed, self-check, public views, errors, rate limits | Document formats and receipts: `CANON.md` |
 | Which token each endpoint needs (scopes) | How tokens are issued, site keys, users, the DOGE passport gate: `05-AUTH.md` |
 | The REST side of reconciliation | What drift means and how it is repaired: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) |
-| | Agents: `MCP.md`; federation endpoints between hubs: `07-FEDERATION.md` |
+| | Agents: `MCP.md`; `POST /federation/search` between hubs: [07-FEDERATION.md](../07-FEDERATION.md) §7 |
 
 ## 2. Decisions
 
@@ -153,11 +153,11 @@ A plugin compares this list with its own records: a different version or hash me
 
 ## 9. Hub metadata
 `GET /api/v1/meta` (public) returns:
-- `hub`: node id (as in the node manifest, `07-FEDERATION.md`), name, base URL, running release and build hash, registry status;
+- `hub`: node id (as in the node manifest, `07-FEDERATION.md`), name, base URL, running release and build hash, registry status, result of the self-check;
 - `api_versions`, `canon_versions` with `supported_until` for a previous major;
 - `limits`: 88 documents, 8 880 000 bytes, requests per minute, feed retention, idempotency window;
 - `policy`: current policy version, its files hash and start date;
-- `vocabulary_version`; `auth`: the doge-identity issuer this hub trusts and the scopes.
+- `vocabulary_version`; `auth`: the issuer of this node's own doge-identity and the scopes.
 
 The plugin reads it when it connects and before a batch when its copy is older than 10 minutes, and writes the highest canon version both sides support.
 
@@ -188,8 +188,8 @@ Request-level problems are `application/problem+json` with `type = urn:doge:prob
 | Status | Code | When |
 |---|---|---|
 | 400 | `invalid-request` | not JSON, wrong top-level shape, invalid parameter |
-| 401 | `unauthorized` | token missing, expired, wrong audience or issuer |
-| 403 | `forbidden` | scope missing; site or hub connection suspended or revoked |
+| 401 | `unauthorized` | token missing, expired, wrong audience or issuer; on `/federation/search` a missing, wrong or repeated node signature |
+| 403 | `forbidden` | scope missing; site or hub connection suspended or revoked; on `/federation/search` a node that is not listed |
 | 404 | `not-found` | no such resource, or not visible |
 | 409 | `idempotency-conflict` | key reused with another body |
 | 410 | `cursor-expired`, `removed`, `api-version-gone` | cursor older than kept data; removed offering; API version no longer served |
@@ -230,7 +230,7 @@ docs/03-contracts/
 python3 -I docs/03-contracts/tools/bundle.py docs/03-contracts/openapi.yaml /tmp/openapi.bundled.yaml
 ```
 
-Current result: valid OpenAPI 3.1, 12 paths, 12 operations; the ingest body built from the 10 canon ingest examples passes; the receipt example passes the `/ingest` 200 schema; the search example passes the `/search` body; 89 documents are rejected.
+Current result: valid OpenAPI 3.1, 13 paths, 13 operations; the ingest body built from the 10 canon ingest examples passes; the receipt example passes the `/ingest` 200 schema; the search example passes the `/search` body; 89 documents are rejected.
 
 The bundle step exists because file-based tools cannot follow the canon's URN `$id` references; the hub (Oaskit with JSV) registers the canon schemas by `$id` and needs no bundle. Like `check.py`, `bundle.py` is repository tooling and moves to a mix task with the Elixir project.
 
@@ -244,6 +244,6 @@ The bundle step exists because file-based tools cannot follow the canon's URN `$
 |---|---|
 | Token issuance with the site key, audience and lifetime; the DOGE passport gate for hub users | `05-AUTH.md` |
 | How long a reference may stay pending; what follows a drift report | Done: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §6–§7 |
-| Federation endpoints (node manifest, cross-hub requests) | `07-FEDERATION.md` |
+| Federation endpoints (node manifest, cross-hub requests) | Done: [07-FEDERATION.md](../07-FEDERATION.md) §4, §7 |
 | Limits of 88 documents and 8 880 000 bytes fit typical plugin batches | Assumption, checked with the plugin |
 | Public search without sign-in is open to scraping; rate limits are the only defence in v1 | `06-RISK-REGISTER.md` |

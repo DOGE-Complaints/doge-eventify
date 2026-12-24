@@ -1,0 +1,223 @@
+[
+  {
+    "name": "no signatures",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "signatures"
+    ],
+    "value": []
+  },
+  {
+    "name": "unknown algorithm",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "signatures",
+      0,
+      "alg"
+    ],
+    "value": "RS256"
+  },
+  {
+    "name": "node id is not a did:key",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "node_id"
+    ],
+    "value": "did:web:hub.example.test"
+  },
+  {
+    "name": "http address",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "base_url"
+    ],
+    "value": "http://hub.example.test"
+  },
+  {
+    "name": "operator without a wallet",
+    "base": "node_manifest_envelope-1",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "operator",
+      "address"
+    ]
+  },
+  {
+    "name": "e-mail of the operator",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "operator",
+      "email"
+    ],
+    "value": "x@example.test"
+  },
+  {
+    "name": "no registry",
+    "base": "node_manifest_envelope-1",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "registry"
+    ]
+  },
+  {
+    "name": "no issuer",
+    "base": "node_manifest_envelope-1",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "auth",
+      "issuer"
+    ]
+  },
+  {
+    "name": "release without an image digest",
+    "base": "node_manifest_envelope-1",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "release",
+      "image_digest"
+    ]
+  },
+  {
+    "name": "polygon of two points",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "service_area",
+      "polygon"
+    ],
+    "value": [
+      {
+        "lat": "59.35",
+        "lon": "24.55"
+      },
+      {
+        "lat": "59.35",
+        "lon": "24.93"
+      }
+    ]
+  },
+  {
+    "name": "sequence zero",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "sequence"
+    ],
+    "value": 0
+  },
+  {
+    "name": "unknown capability",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "capabilities"
+    ],
+    "value": [
+      "syndication"
+    ]
+  },
+  {
+    "name": "no current key",
+    "base": "node_manifest_envelope-2-rotated",
+    "op": "set",
+    "path": [
+      "manifest",
+      "keys",
+      0
+    ],
+    "value": {
+      "public_key": "z6MkmctAhXPHNfc56jpHFB43oqSFZ7TP6eZuGGwmCBvm3cAY",
+      "status": "retired",
+      "valid_from": "2027-03-01T10:00:00Z",
+      "valid_until": "2027-03-01T10:00:00Z"
+    }
+  },
+  {
+    "name": "two current keys",
+    "base": "node_manifest_envelope-2-rotated",
+    "op": "set",
+    "path": [
+      "manifest",
+      "keys",
+      1
+    ],
+    "value": {
+      "public_key": "z6MkupnQt6d7mhasM6tgrXFD1NZRhcbHz1DPERjn46SjcH8E",
+      "status": "current",
+      "valid_from": "2027-03-01T10:00:00Z"
+    }
+  },
+  {
+    "name": "current key with an end",
+    "base": "node_manifest_envelope-1",
+    "op": "set",
+    "path": [
+      "manifest",
+      "keys",
+      0,
+      "valid_until"
+    ],
+    "value": "2027-03-01T10:00:00Z"
+  },
+  {
+    "name": "retired key without an end",
+    "base": "node_manifest_envelope-2-rotated",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "keys",
+      1,
+      "valid_until"
+    ]
+  },
+  {
+    "name": "no doge-identity release",
+    "base": "node_manifest_envelope-1",
+    "op": "remove",
+    "path": [
+      "manifest",
+      "auth",
+      "release"
+    ]
+  },
+  {
+    "name": "statement without an address",
+    "base": "provider_statement",
+    "op": "remove",
+    "path": [
+      "address"
+    ]
+  },
+  {
+    "name": "statement without an end",
+    "base": "provider_statement",
+    "op": "remove",
+    "path": [
+      "expires_at"
+    ]
+  },
+  {
+    "name": "short wallet signature",
+    "base": "provider_statement",
+    "op": "set",
+    "path": [
+      "signature"
+    ],
+    "value": "0x00"
+  }
+]

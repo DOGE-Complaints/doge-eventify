@@ -39,6 +39,7 @@ create schema taxonomy;     -- DOGE vocabulary copy, aliases, event terms, free 
 create schema sync;         -- provider sites and hub connections
 create schema governance;   -- versions, policy versions, decisions, appeals, reports, claims, quotas
 create schema participant;  -- profile snapshots, favourites, follows
+create schema federation;   -- known nodes of the registry, evidence of federated answers
 create schema search;       -- search layer: documents, time and place windows, embeddings, query log
 
 comment on schema search is 'Derived data only: rebuilt from the other schemas by the application.';
@@ -227,6 +228,22 @@ create table party.agent_client (
   revoked_at   timestamptz
 );
 create index agent_client_party_idx on party.agent_client (party_id);
+
+-- A provider's wallet says that this party is theirs (07-FEDERATION.md §8). Public: shown to other hubs with the
+-- wallet address, so it exists only when the provider chose to sign it.
+create table party.provider_statement (
+  id               uuid primary key,
+  party_id         uuid not null references party.party (id) on delete cascade,
+  address          text not null check (address ~ '^0x[0-9a-fA-F]{40}$'),
+  statement        jsonb not null check (jsonb_typeof(statement) = 'object'),
+  signed_by        uuid references party.local_user (id) on delete set null,
+  issued_at        timestamptz not null,
+  expires_at       timestamptz not null,
+  revoked_at       timestamptz,
+  created_at       timestamptz not null default now(),
+  check (expires_at > issued_at)
+);
+create unique index provider_statement_active_uq on party.provider_statement (party_id) where revoked_at is null;
 
 -- DOGEstonia confirmations of important actions (05-AUTH.md §7): a control code in the hub, the same code and
 -- the action in doge-connector, a wallet signature; doge-identity returns a signed result (CIBA).
@@ -988,6 +1005,43 @@ create table participant.follow (
 create index follow_target_idx on participant.follow (target_type, target_id);
 
 -- ---------------------------------------------------------------------------
+-- federation (07-FEDERATION.md)
+-- ---------------------------------------------------------------------------
+
+-- Copy of the registry and of the checked manifests. The registry contract is the truth; this is a cache.
+create table federation.node (
+  node_id           text primary key check (node_id ~ '^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{44}$'),
+  operator_address  text not null check (operator_address ~ '^0x[0-9a-fA-F]{40}$'),
+  registry_status   text not null check (registry_status in ('pending', 'listed', 'stale', 'suspended', 'revoked', 'withdrawn')),
+  manifest_tx       text check (manifest_tx ~ '^[A-Za-z0-9_-]{43}$'),
+  manifest_sha256   text check (manifest_sha256 ~ '^[0-9a-f]{64}$'),
+  manifest_sequence integer check (manifest_sequence >= 1),
+  manifest          jsonb check (jsonb_typeof(manifest) = 'object'),   -- only after hash and signature were checked
+  base_url          text check (base_url ~ '^https://'),
+  service_area      extensions.geography(polygon, 4326),
+  registry_block    bigint not null check (registry_block >= 0),
+  checked_at        timestamptz not null,                              -- last successful read of the registry
+  failure_count     integer not null default 0 check (failure_count >= 0),
+  paused_until      timestamptz,                                       -- this hub does not ask the node before this time
+  check (num_nonnulls(manifest_tx, manifest_sha256, manifest_sequence, manifest, base_url, service_area) in (0, 6)),
+  check (registry_status <> 'listed' or manifest is not null)
+);
+create index node_area_idx on federation.node using gist (service_area) where registry_status = 'listed';
+
+-- Signed answers of other nodes whose results were shown: proof of what a node returned. No query text, no user.
+create table federation.response_evidence (
+  id               uuid primary key,
+  node_id          text not null references federation.node (node_id) on delete cascade,
+  request_sha256   text not null check (request_sha256 ~ '^[0-9a-f]{64}$'),
+  signature_input  text not null,
+  signature        text not null,
+  body             text not null,                                      -- exact bytes that were signed
+  received_at      timestamptz not null default now()
+);
+create index response_evidence_node_idx on federation.response_evidence (node_id, received_at);
+create index response_evidence_received_idx on federation.response_evidence (received_at);
+
+-- ---------------------------------------------------------------------------
 -- search (derived; see SEARCH.md)
 -- ---------------------------------------------------------------------------
 
@@ -1109,6 +1163,9 @@ begin
   delete from sync.manifest_page where received_at < now() - interval '7 days';
   get diagnostics n = row_count; target := 'sync.manifest_page'; deleted := n; return next;
 
+  delete from federation.response_evidence where received_at < now() - interval '30 days';
+  get diagnostics n = row_count; target := 'federation.response_evidence'; deleted := n; return next;
+
   delete from party.user_session where expires_at < now() - interval '30 days';
   get diagnostics n = row_count; target := 'party.user_session'; deleted := n; return next;
 
@@ -1149,7 +1206,7 @@ begin
     join information_schema.tables t using (table_schema, table_name)
     where c.column_name = 'updated_at' and t.table_type = 'BASE TABLE'
       and c.table_schema in ('party', 'place', 'media', 'offering', 'pricing', 'taxonomy', 'sync',
-                             'governance', 'participant', 'search')
+                             'governance', 'participant', 'federation', 'search')
   loop
     execute format('create trigger touch_updated_at before update on %I.%I for each row execute function util.touch_updated_at()',
                    r.table_schema, r.table_name);
@@ -1167,7 +1224,7 @@ declare
   api_role text;
 begin
   foreach s in array array['util', 'party', 'place', 'media', 'offering', 'pricing', 'taxonomy', 'sync',
-                           'governance', 'participant', 'search'] loop
+                           'governance', 'participant', 'federation', 'search'] loop
     execute format('revoke all on schema %I from public', s);
     foreach api_role in array array['anon', 'authenticated'] loop
       if exists (select 1 from pg_roles where rolname = api_role) then

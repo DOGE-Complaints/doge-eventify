@@ -5,7 +5,7 @@
 with
 sch as (
   select unnest(array['party', 'place', 'media', 'offering', 'pricing', 'taxonomy', 'sync',
-                      'governance', 'participant', 'search']) as nspname
+                      'governance', 'participant', 'federation', 'search']) as nspname
 ),
 tbl as (
   select c.oid, n.nspname, c.relname, c.relrowsecurity

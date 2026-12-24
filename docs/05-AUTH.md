@@ -1,9 +1,11 @@
 # 05 · Authentication and authorisation
 
-**Status:** Draft · **Updated:** 2026-12-21
+**Status:** Draft · **Updated:** 2026-12-24
 **Sources:** decisions agreed on 2026-12-21 (§2); [01-SYSTEM.md](01-SYSTEM.md) (D-11, D-12, D-17, the DOGE passport flow); [REST.md](03-contracts/REST.md), [MCP.md](03-contracts/MCP.md), [04-PLUGIN-HUB-BRIDGE.md](04-PLUGIN-HUB-BRIDGE.md) (who uses which token); [HUB-SCHEMA.md](02-data-model/HUB-SCHEMA.md) (tables); OpenID Connect CIBA (back-channel confirmation), RFC 9396 (authorization details), RFC 7523 (`private_key_jwt`), WebAuthn Level 3 (passkeys), OpenID Connect Back-Channel Logout.
 
 How people, sites and agents prove who they are to a hub, and what each may do. A person's profile in a hub is bound to their DOGE identity (wallet) and to nothing else: no e-mail, no password, no sign-in through a large platform.
+
+**Two levels.** The **DOGE passport** belongs to the federation: the person's wallet signs in **doge-connector**, and anyone can check the signature. **doge-identity** belongs to the node: the operator runs it next to the hub, it checks that signature and turns it into a `sub`, sessions and tokens that are valid in this node only.
 
 ## 1. Scope
 
@@ -66,8 +68,8 @@ sequenceDiagram
 ```
 
 - **Only the hub creates users.** Supabase Auth sign-up is closed (`disable_signup`), and e-mail, phone, password and all external providers are off; the admin API, used by the hub with its service key on the server, is the only way to add a user. `local_user.auth_user_id` links the two.
-- **What the hub stores:** `identity_sub` (pairwise: another hub sees another value for the same person), the verification level, the date of the profile snapshot, and the name only if the person shared it. No e-mail, no wallet address.
-- **Federation:** whatever the hub sends to other hubs about a person carries a doge-identity signature (D-17). A hub that skipped the passport has no such signatures to send (`07-FEDERATION.md`).
+- **What the hub stores:** `identity_sub` (pairwise: another hub sees another value for the same person), the verification level, the date of the profile snapshot, and the name only if the person shared it. No e-mail, no wallet address; the one exception is a provider statement the provider chose to sign (07-FEDERATION.md §8).
+- **Federation:** whatever the hub sends to other hubs about a person carries signatures it cannot forge (D-17). In v1 that is only the provider statement, signed by the provider's wallet ([07-FEDERATION.md](07-FEDERATION.md) §8). Tokens and statements of doge-identity never leave the node: they prove nothing to another hub.
 
 ## 5. Sign-in and recovery
 
@@ -79,7 +81,7 @@ sequenceDiagram
 - There is **no e-mail** sign-in, link or notification, and no password. Notifications are shown in the hub.
 - **Adding a passkey** needs a DOGEstonia confirmation (§7), unless it is right after registration in the same session. So a stolen session cannot plant a passkey of its own.
 - **Synced passkeys** (stored in the account of a phone or browser maker) work. The profile shows whether each passkey is synced (`backup_eligible`), and a hub operator may require device-bound passkeys in the node policy. This is the one place where a large platform can be involved, and it is the person's choice.
-- **Losing the wallet** means losing the DOGE identity. Recovery of a DOGE identity is a matter of doge-identity and doge-connector (§12); the hub only needs the same `sub` afterwards.
+- **Losing the wallet** means losing the DOGE identity, because the identity is the address. No node can move a profile to another wallet: that would let an operator hand over somebody's account. The person keeps the wallet's own backup.
 
 ## 6. Sessions
 - A random 32-byte token in an encrypted cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); the hub keeps its hash in `party.user_session` with the sign-in method and, for DOGE sign-ins, the doge-identity session id.
@@ -184,7 +186,7 @@ At start and every hour the hub checks:
 |---|---|
 | Supabase Auth sign-up closed; e-mail, phone, password and external providers off | Auth settings endpoint of the project |
 | No privileges of `anon` and `authenticated` on the hub's schemas; RLS on every table | catalog queries |
-| The configured issuer equals doge-identity in the node manifest; its discovery and JWKS answer | discovery request |
+| The configured issuer equals the node's doge-identity in the manifest; its discovery and JWKS answer | discovery request |
 | The running release and build hash equal those in the node manifest | build metadata |
 
 - **Production:** a failed check at start stops the start. A failure found later closes sign-in and registration, sets `conformance: failed` in `/meta`, stops announcing the node to the registry, and alerts the operator.
@@ -193,13 +195,15 @@ At start and every hour the hub checks:
 
 ## 12. Requirements on doge-identity and doge-connector
 
+doge-identity is one codebase that every node runs for itself, as it runs the hub.
+
 | # | doge-identity provides |
 |---|---|
 | I-1 | OpenID Connect discovery and JWKS with key rotation |
-| I-2 | A pairwise `sub` per hub (sector identifier = the hub's base URL) that stays the same when the person's wallet is replaced through doge-identity's own recovery |
+| I-2 | A pairwise `sub` per hub (sector identifier = the hub's base URL), derived from the wallet address with a secret of the node; one address, one `sub` |
 | I-3 | `acr` for a wallet signature and `auth_time` in ID tokens |
 | I-4 | Consent for name and profile per hub; the dated portable profile on request |
-| I-5 | **CIBA** in poll mode with `binding_message` (the control code) and `authorization_details`; a signed result |
+| I-5 | **CIBA** in poll mode with `binding_message` (the control code) and `authorization_details`; a signed result; it keeps the text and the wallet signature for 24 months, so that a disputed confirmation can be checked without trusting the node |
 | I-6 | Registration of site clients with a public key by a hub (an API for hubs, authenticated by the hub's own `private_key_jwt`), key rotation and revocation; `private_key_jwt` with one-time `jti` |
 | I-7 | Dynamic client registration for MCP clients; authorization with PKCE and `resource`; a redirect to the hub's consent page and a signed consent result, whose party and scopes go into the agent token |
 | I-8 | Back-channel logout to hubs |
@@ -208,6 +212,8 @@ At start and every hour the hub checks:
 |---|---|
 | C-1 | Signing the wallet challenge of doge-identity (exists) |
 | C-2 | **Push confirmations**: show the hub's name, the action with its details and the control code; sign on approval, refuse otherwise |
+| C-3 | Show and sign the text of a provider statement (EIP-191), separate from sign-in |
+| C-4 | Take the hubs it signs for from the node registry instead of a hand-kept list, so that anyone can run a node; show the hub's name, address and status; warn for `pending` and `stale`, refuse `revoked` |
 
 ## 13. Changes to other documents
 - **schema.sql / HUB-SCHEMA.md:** `local_user.auth_user_id`; new `party.passkey`, `party.user_session` (purged 30 days after expiry), `party.confirmation` (kept 24 months). Checked on Supabase Postgres 17.6: 49 tables, RLS on all.
@@ -218,7 +224,7 @@ At start and every hour the hub checks:
 
 | Item | Status |
 |---|---|
-| doge-identity implements I-1…I-8 and doge-connector C-2 | To agree with those teams; until then confirmations cannot run and important actions stay closed |
+| doge-identity implements I-1…I-8 and doge-connector C-2…C-4 | To agree with those teams; until then confirmations cannot run and important actions stay closed |
 | `wax_` has had no independent security review | Pinned and wrapped; reviewed before production (`06-RISK-REGISTER.md`) |
 | Whether a hub should refuse synced passkeys | Node policy; default: allowed |
 | Supabase Auth exposes its settings to the self-check | Assumption, checked when the hub project starts |

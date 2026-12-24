@@ -21,7 +21,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | 04 | [`04-PLUGIN-HUB-BRIDGE.md`](04-PLUGIN-HUB-BRIDGE.md) | every point where plugin and hub can drift apart or be attacked, with the defence | Draft |
 | 05 | [`05-AUTH.md`](05-AUTH.md) | doge-identity as OAuth provider, doge-connector as identity agent, the DOGE passport flow, local users and roles, MCP auth | Draft |
 | 06 | `06-RISK-REGISTER.md` | all `DRIFT-xx` and `SEC-xx` items in one table with status | Planned |
-| 07 | `07-FEDERATION.md` | node registry, node manifest (Arweave) and smart contract, trust between hubs, conformance and exclusion | Planned |
+| 07 | [`07-FEDERATION.md`](07-FEDERATION.md) + [`contracts/federation/v1`](../contracts/federation/v1) | node registry, node manifest (Arweave) and smart contract, trust between hubs, conformance and exclusion | Draft |
 
 **Reading order:** 00 → 01 → 02a → 03a → 04 → 05; the other documents are reference material.
 **Out of scope:** the plugin's own MySQL schema (owned by the plugin project), the portable profile's data model (a separate process on DOGE OS and Arweave), the internals of doge-identity and doge-connector (this repo states only what the hub requires from them).
@@ -67,8 +67,8 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 | **Visitor** | Anyone who searches the hub. Needs no account to search. |
 | **Participant** | A visitor who signed in to the hub with a DOGE identity. Takes part in offerings and can leave reviews and build reputation. |
 | **Agent** | An AI client that reads or writes offerings through the hub's MCP server. It is not a separate kind of user: it acts on behalf of a provider with a delegated agent token. |
-| **doge-identity** | DOGEstonia identity service. OAuth provider for the hub and for booking on provider sites; issues and revokes tokens and site keys. |
-| **doge-connector** | DOGEstonia identity agent: proves control of a web3 wallet by signing a platform challenge. |
+| **doge-identity** | Identification **inside one node**, run by the node's operator: checks the wallet signature, acts as OAuth provider for the hub and for booking on provider sites, issues and revokes tokens and site keys. Its tokens mean nothing to other nodes. |
+| **doge-connector** | The **passport level of the federation**: the person proves control of their wallet by signing; anyone can check the signature. |
 
 ### Publishing and sync
 

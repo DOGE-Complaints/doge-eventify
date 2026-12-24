@@ -20,12 +20,12 @@ import yaml
 from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 
-FILE_REF = re.compile(r"^(?:\.\./)+contracts/canon/v1/([a-z_]+)\.schema\.json(#.*)?$")
-URN_REF = re.compile(r"^urn:doge:canon:v1:([a-z_]+)(#.*)?$")
+FILE_REF = re.compile(r"^(?:\.\./)+contracts/(canon|federation)/v1/([a-z_]+)\.schema\.json(#.*)?$")
+URN_REF = re.compile(r"^urn:doge:(canon|federation):v1:([a-z_]+)(#.*)?$")
 
 
-def local(name, frag):
-    return f"#/components/schemas/canon_{name}" + ((frag or "#")[1:] if frag and frag != "#" else "")
+def local(family, name, frag):
+    return f"#/components/schemas/{family}_{name}" + ((frag or "#")[1:] if frag and frag != "#" else "")
 
 
 def rewrite(node):
@@ -35,7 +35,7 @@ def rewrite(node):
             if k == "$ref" and isinstance(v, str):
                 m = FILE_REF.match(v) or URN_REF.match(v)
                 if m:
-                    v = local(m.group(1), m.group(2))
+                    v = local(m.group(1), m.group(2), m.group(3))
                 elif v.startswith("#/$defs/"):
                     raise ValueError("internal #/$defs refs are rewritten per schema, not here")
             out[k] = rewrite(v)
@@ -46,9 +46,9 @@ def rewrite(node):
 
 
 def rewrite_internal(node, name):
-    """Inside canon schema <name>, '#/$defs/x' must point into its new location."""
+    """Inside schema <name> (canon_offering, federation_node_manifest), '#/$defs/x' must point into its new location."""
     if isinstance(node, dict):
-        return {k: (f"#/components/schemas/canon_{name}" + v[1:] if k == "$ref" and isinstance(v, str) and v.startswith("#/")
+        return {k: (f"#/components/schemas/{name}" + v[1:] if k == "$ref" and isinstance(v, str) and v.startswith("#/")
                     else rewrite_internal(v, name)) for k, v in node.items()}
     if isinstance(node, list):
         return [rewrite_internal(x, name) for x in node]
@@ -60,13 +60,14 @@ def main():
     spec = yaml.safe_load(spec_path.read_text())
     canon_dir = (spec_path.parent / "../../contracts/canon/v1").resolve()
     schemas = spec["components"]["schemas"]
-    for f in sorted(canon_dir.glob("*.schema.json")):
+    files = [f for family in ("canon", "federation") for f in sorted((canon_dir / f"../../{family}/v1").glob("*.schema.json"))]
+    for f in files:
         s = json.loads(f.read_text())
-        name = s["$id"].split(":")[-1]
+        name = "_".join((s["$id"].split(":")[2], s["$id"].split(":")[-1]))
         s = rewrite_internal(copy.deepcopy(s), name)
         for key in ("$schema", "$id"):
             s.pop(key, None)
-        schemas[f"canon_{name}"] = s
+        schemas[name] = s
     bundled = rewrite(spec)
     pathlib.Path(sys.argv[2]).write_text(yaml.safe_dump(bundled, sort_keys=False, allow_unicode=True))
     validate(bundled)

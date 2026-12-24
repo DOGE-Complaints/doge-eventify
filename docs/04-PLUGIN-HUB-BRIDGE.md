@@ -61,6 +61,7 @@ sequenceDiagram
 - **Challenge file:** `{"hub": "<hub base URL>", "challenge": "<random 32 bytes, base64url>"}`, served over HTTPS from the site's own address (same scheme, host and port as `base_url`). The hub fetches it once, without following redirects to another host, with a 10-second timeout, and compares the challenge hash. The challenge is valid 1 hour.
 - **DNS fallback:** a TXT record `_eventify.<host>` with the challenge, for sites that cannot serve the file. Checked by the hub's resolver.
 - **Recorded:** `sync.site_verification` holds the attempt (hash only); `sync.site` keeps `verification_method` and `verified_at`; `sync.hub_connection` keeps `site_key_id` and the mode (`live` or `sandbox`).
+- **Choosing a hub:** the plugin offers hubs that are `listed` in the node registry and cover the site's area; for an address typed by hand that is not listed, the administrator confirms a warning. Sending to a hub that becomes `revoked` stops ([07-FEDERATION.md](07-FEDERATION.md) §10).
 - **One site, one party:** a `base_url` already connected for another party cannot be connected again until it is disconnected or the operator resolves a dispute.
 
 ## 4. Keys

@@ -28,6 +28,7 @@ DOMAINS = [
     ("taxonomy", "Taxonomy"),
     ("governance", "Governance"),
     ("participant", "Participant"),
+    ("federation", "Federation"),
     ("search", "Search layer (derived)"),
 ]
 

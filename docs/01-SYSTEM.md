@@ -10,7 +10,7 @@ This document describes the whole system at the level of components, boundaries 
 - **Providers** publish events and services: from their own WordPress site (plugin eventify-me 2.0), through an AI agent (MCP), or with a web form in the hub.
 - **Visitors** find offerings in one or more **hubs** with vector search and open the provider's site to book.
 - **Booking happens only on the provider site.** The hub is a read-only projection for search and showcase.
-- **People are recognised by their DOGE identity.** doge-connector proves the wallet, doge-identity issues tokens, and each hub creates its own local user with its own roles (the DOGE passport flow).
+- **People are recognised by their DOGE identity.** doge-connector proves the wallet to anyone (the DOGE passport, federation level), the node's own doge-identity turns that proof into tokens (node level), and each hub creates its own local user with its own roles (the DOGE passport flow).
 
 ## 2. Context
 
@@ -55,8 +55,8 @@ Solid line = a call or data flow; dotted line = a link or a read of data owned e
 |---|---|---|---|
 | **eventify-me 2.0** (plugin) | Provider's catalogue and booking on the provider's WordPress site. Generates instances from availability windows and slot types. Pushes changes to every connected hub. | the provider's plugin offerings, instances, slot types, bookings, client contact data, capacity | the provider (plugin developed in its own project) |
 | **doge-eventify hub** | Aggregates offerings of many providers, search and showcase, links to provider sites. Takes offerings from plugins, agents and its own web form. Never takes bookings. | offerings created in the hub (`source = hub`) and through MCP (`source = mcp`); local users and their roles; the search index | a hub operator (DOGEstonia runs the first one) |
-| **doge-identity** | OAuth provider: sign-in for hubs and for booking on provider sites, tokens for agents, site keys for plugins, verification status. Platform side of the wallet challenge. Reads the portable profile and hands it to the hub. | accounts, verification, token and key issuance and revocation | DOGEstonia |
-| **doge-connector** | Identity agent: proves control of a wallet by signing a challenge from doge-identity (MetaMask, MyDoge via DogeOS). | nothing persistent (signing only) | DOGEstonia |
+| **doge-identity** | Identification inside one node. OAuth provider: sign-in for hubs and for booking on provider sites, tokens for agents, site keys for plugins, verification status. Platform side of the wallet challenge. Reads the portable profile and hands it to the hub. | the node's accounts, verification, token and key issuance and revocation | the hub operator, one per node |
+| **doge-connector** | The passport level of the federation: proves control of a wallet by signing a challenge of a node's doge-identity (MetaMask, MyDoge via DogeOS); anyone can check the signature. | nothing persistent (signing only) | DOGEstonia |
 | **Portable profile** | Reputation metrics and a taxonomy of interests and skills that travel with the person. Smart contract on DOGE OS, JSON on Arweave. Its data model, collection and reading are a separate process. | the profile itself | DOGEstonia (separate process) |
 
 ### 3.1 Inside the hub
@@ -125,13 +125,13 @@ All three inputs go through the same ingest path and the same canon validation, 
 | D-08 | No booking or client personal data in the hub. | Data minimisation; the provider is the controller of its clients' data. |
 | D-09 | Contract first: one versioned canon (JSON Schema) is followed by the plugin, the REST ingest, MCP and the hub form. | The plugin (PHP) and the hub (Elixir) are separate implementations; the canon and its shared fixtures are the guard against drift. |
 | D-10 | Many hubs: a plugin can connect to several hubs (a list in its settings, one site key per hub); any operator can run a hub. | Providers are not tied to one operator; DOGE identity works the same in every hub. |
-| D-11 | doge-identity is the OAuth provider for hubs and for booking on provider sites; it implements the platform side of the wallet challenge; doge-connector is the identity agent. Hubs validate doge-identity tokens and keep local users and roles. A person registers only through the DOGE passport, then signs in with a passkey or DOGE; no e-mail; recovery by a DOGE signature; important actions need a DOGEstonia confirmation ([05-AUTH.md](05-AUTH.md)). | One identity for all places; each place decides its own roles. |
+| D-11 | The DOGE passport is the wallet signature made in doge-connector and is valid in the whole federation. doge-identity is run by each node for itself: the OAuth provider for the hub and for booking on provider sites; it implements the platform side of the wallet challenge; its tokens are valid in its node only. A hub validates the tokens of its own doge-identity and keep local users and roles. A person registers only through the DOGE passport, then signs in with a passkey or DOGE; no e-mail; recovery by a DOGE signature; important actions need a DOGEstonia confirmation ([05-AUTH.md](05-AUTH.md)). | One identity for all places; each place decides its own roles. |
 | D-12 | An agent is not a role: it acts for a provider with a delegated agent token (narrower scopes, agent client id). | No duplicated permissions; every agent action is attributable. |
 | D-13 | Participant features in v1: sign-in with the DOGE passport, favourites, follows (providers, topics), recommendations from the profile taxonomy. No reviews. | The hub cannot confirm attendance without a new flow of client data from sites; reviews wait for confirmation through the portable profile. |
 | D-14 | The portable profile lives on DOGE OS (smart contract) and Arweave (JSON); the hub stores only a dated snapshot. Its design is a separate process. | Out of this project's focus; the hub only consumes it. |
 | D-15 | Each hub has its own Supabase cloud project, separate from doge-identity's project. **Assumption:** the hub application is hosted on Railway like the other DOGEstonia services. | Separate data and keys per service; any operator can reproduce the setup. |
 | D-16 | Libraries of the hub: Phoenix LiveView (web), Oaskit + JSV (OpenAPI 3.1, JSON Schema 2020-12 validation of the canon), Anubis MCP (MCP server, Streamable HTTP), Ecto + pgvector + geo_postgis (database), Oban (background jobs and schedules), ReqLLM plus the hub's own adapters (AI and embedding providers, chosen by each hub owner). | Every part of the hub has a maintained Elixir library; young libraries (Anubis MCP) are pinned and wrapped in the hub's own modules. |
-| D-17 | Federation trust is checked at the boundary: whatever a hub sends to other hubs carries signatures it cannot forge (DOGE passport tokens of people, wallet signatures of providers). A node registry (manifest on Arweave, smart contract on DOGE OS) lists the nodes; reproducible builds, a start-up self-check and external conformance tests make deviations visible; hardware attestation is a later, optional tier. | No remote server can be proven to run given code by cryptography alone; a hub that skips the DOGE passport step can only isolate itself. Detail in `07-FEDERATION.md`. |
+| D-17 | Federation trust is checked at the boundary: whatever a hub sends to other hubs carries signatures it cannot forge (wallet signatures made in doge-connector, signatures of the node key; never tokens of a node's own doge-identity). A node registry (manifest on Arweave, smart contract on DOGE OS) lists the nodes; reproducible builds, a start-up self-check and external conformance tests make deviations visible; hardware attestation is a later, optional tier. | No remote server can be proven to run given code by cryptography alone; a hub that skips the DOGE passport step can only isolate itself. Detail in `07-FEDERATION.md`. |
 
 ## 6. Main flows
 
@@ -172,12 +172,16 @@ flowchart LR
     H1["hub 1<br/>operator X"]
     H2["hub 2<br/>operator Y"]
   end
-  I["doge-identity"]
+  I1["doge-identity<br/>of hub 1"]
+  I2["doge-identity<br/>of hub 2"]
+  C["doge-connector<br/>DOGE passport"]
   W1 -->|site key for hub 1| H1
   W1 -->|site key for hub 2| H2
   W2 -->|site key for hub 1| H1
-  H1 -->|validate tokens| I
-  H2 -->|validate tokens| I
+  H1 -->|validate tokens| I1
+  H2 -->|validate tokens| I2
+  I1 -->|wallet challenge| C
+  I2 -->|wallet challenge| C
 ```
 
 A site holds one site key per hub it publishes to. Each hub has its own local users; the same DOGE identity is recognised in every hub.
@@ -198,3 +202,4 @@ Stated here as requirements; details are in AUTH and BRIDGE.
 1. ~~Which hub operator approves new operators and how a plugin discovers hubs.~~ Answered: a node registry with automatic listing on verifiable conditions and removal by the federation stewards on evidence (D-17, `07-FEDERATION.md`). A manual list in plugin settings stays possible.
 2. ~~Whether offerings from the hub form need moderation like agent offerings.~~ Answered: moderation applies to `mcp` and `hub` sources (DATA-MODEL §9).
 3. Hosting of the hub application (D-15 assumption).
+4. Which node's doge-identity a provider site uses for booking when the site publishes to several hubs. **Assumption:** the provider chooses one of its hubs for this in the plugin.

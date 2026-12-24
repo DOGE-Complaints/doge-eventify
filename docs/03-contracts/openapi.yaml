@@ -19,6 +19,8 @@ tags:
     description: What happened to the plugin's records (site token)
   - name: public
     description: Search and public cards, no sign-in
+  - name: federation
+    description: Between nodes of the registry (node signature)
 
 paths:
   /meta:
@@ -321,8 +323,48 @@ paths:
                   next_cursor: { type: string }
         "429": { $ref: "#/components/responses/RateLimited" }
 
+  /federation/search:
+    post:
+      tags: [federation]
+      operationId: federatedSearch
+      summary: Search for another listed node
+      description: |
+        The asking node signs the request with its node key (RFC 9421, 07-FEDERATION.md §7). Only nodes that are
+        listed in the registry are answered. The answer holds this hub's own visible offerings only and is
+        never forwarded to further nodes. The answer is signed.
+      security:
+        - node_signature: []
+      parameters:
+        - { name: Signature-Input, in: header, required: true, schema: { type: string, maxLength: 1000 } }
+        - { name: Content-Digest, in: header, required: true, schema: { type: string, maxLength: 200 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../../contracts/canon/v1/search_filters.schema.json" }
+      responses:
+        "200":
+          description: Up to 20 results of this hub
+          headers:
+            Signature: { required: true, schema: { type: string } }
+            Signature-Input: { required: true, schema: { type: string } }
+            Content-Digest: { required: true, schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FederatedSearchResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/NodeSignatureInvalid" }
+        "403": { $ref: "#/components/responses/NodeNotListed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
 components:
   securitySchemes:
+    node_signature:
+      type: apiKey
+      in: header
+      name: Signature
+      description: HTTP message signature (RFC 9421) with the Ed25519 node key from the node manifest. Not a shared key.
     doge_identity:
       type: oauth2
       description: |
@@ -390,6 +432,12 @@ components:
       content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
     IdempotencyConflict:
       description: The Idempotency-Key was used with a different body
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    NodeSignatureInvalid:
+      description: The node signature is missing, wrong, expired or already used
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    NodeNotListed:
+      description: The asking node is not listed in the registry
       content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
     PayloadTooLarge:
       description: Body over 8 880 000 bytes
@@ -470,7 +518,12 @@ components:
             name: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/i18n_text" }
             base_url: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
             release: { description: "Software release and build hash of the running hub.", type: object, properties: { version: { type: string }, build_sha256: { type: string, pattern: "^[0-9a-f]{64}$" } } }
-            registry_status: { enum: [unlisted, listed, suspended, revoked] }
+            registry_status:
+              description: As the hub reads it from the registry; clients check the registry themselves.
+              enum: [unlisted, pending, listed, stale, suspended, revoked, withdrawn]
+            conformance:
+              description: Result of the hub's own self-check (05-AUTH.md §11).
+              enum: [passed, failed]
         api_versions: { type: array, items: { type: string, pattern: "^v[0-9]+$" } }
         canon_versions:
           description: Canon versions this hub accepts, with the end of support for a previous major.
@@ -508,7 +561,7 @@ components:
           required: [issuer]
           additionalProperties: false
           properties:
-            issuer: { description: "doge-identity issuer this hub trusts.", $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
+            issuer: { description: "Issuer of this node's own doge-identity.", $ref: "../../contracts/canon/v1/common.schema.json#/$defs/https_url" }
             scopes: { type: array, items: { type: string } }
 
     FeedEvent:
@@ -754,6 +807,25 @@ components:
           items: { enum: [text_vector_only, vague_filters_dropped, radius_widened] }
         other_dates_available: { description: "An explicit time window had no results but other dates have.", type: boolean }
         next_cursor: { type: string }
+
+    FederatedSearchResponse:
+      type: object
+      required: [node_id, generated_at, results]
+      additionalProperties: false
+      properties:
+        node_id: { $ref: "../../contracts/federation/v1/node_manifest.schema.json#/$defs/node_id" }
+        generated_at: { $ref: "../../contracts/canon/v1/common.schema.json#/$defs/datetime" }
+        results:
+          description: In the ranking order of the answering hub.
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [result]
+            additionalProperties: false
+            properties:
+              result: { $ref: "#/components/schemas/SearchResult" }
+              provider_statement: { $ref: "../../contracts/federation/v1/provider_statement.schema.json" }
 
     VenueView:
       type: object

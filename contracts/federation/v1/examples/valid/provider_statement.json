@@ -1,0 +1,12 @@
+{
+  "statement_version": "1.0",
+  "type": "provider_statement",
+  "node_id": "did:key:z6MkupnQt6d7mhasM6tgrXFD1NZRhcbHz1DPERjn46SjcH8E",
+  "hub_url": "https://hub.example.test",
+  "party_id": "01900000-0000-7000-8000-000000000001",
+  "address": "0x3333333333333333333333333333333333333333",
+  "chain_id": 6281971,
+  "issued_at": "2027-01-15T10:00:00Z",
+  "expires_at": "2028-01-15T10:00:00Z",
+  "signature": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+}

@@ -1,0 +1,118 @@
+{
+  "manifest": {
+    "manifest_version": "1.0",
+    "type": "node_manifest",
+    "kind": "events_hub",
+    "node_id": "did:key:z6MkupnQt6d7mhasM6tgrXFD1NZRhcbHz1DPERjn46SjcH8E",
+    "sequence": 2,
+    "previous": {
+      "arweave_tx": "-J8sk0NfQqtpKASD5J1yROpN6SDG9hRAYcBXq04Xbu8",
+      "manifest_sha256": "2be3f5bb6dd493454a851c5c42bf8faea023140ca6e9f7c39ffb0806b6247327"
+    },
+    "registry": {
+      "chain_id": 6281971,
+      "contract": "0x1111111111111111111111111111111111111111"
+    },
+    "name": {
+      "et": "Näidiskeskus",
+      "en": "Example hub"
+    },
+    "base_url": "https://hub.example.test",
+    "operator": {
+      "name": "Example operator",
+      "address": "0x2222222222222222222222222222222222222222",
+      "website_url": "https://operator.example.test"
+    },
+    "service_area": {
+      "names": [
+        {
+          "et": "Tallinn",
+          "en": "Tallinn"
+        }
+      ],
+      "country_codes": [
+        "EE"
+      ],
+      "polygon": [
+        {
+          "lat": "59.35",
+          "lon": "24.55"
+        },
+        {
+          "lat": "59.35",
+          "lon": "24.93"
+        },
+        {
+          "lat": "59.50",
+          "lon": "24.93"
+        },
+        {
+          "lat": "59.50",
+          "lon": "24.55"
+        }
+      ]
+    },
+    "languages": [
+      "et",
+      "ru",
+      "en"
+    ],
+    "endpoints": {
+      "meta": "https://hub.example.test/api/v1/meta",
+      "mcp": "https://hub.example.test/mcp",
+      "federated_search": "https://hub.example.test/api/v1/federation/search"
+    },
+    "api_versions": [
+      "v1"
+    ],
+    "canon_versions": [
+      "1.0"
+    ],
+    "release": {
+      "version": "1.0.0",
+      "source_url": "https://source.example.test/hub",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "image_digest": "sha256:3372b594c5f179945b6b7a4fd969ffbd959440676d20f7f5b8efc735756147e6"
+    },
+    "auth": {
+      "issuer": "https://identity.example.test",
+      "release": {
+        "version": "1.0.0",
+        "image_digest": "sha256:61785ba3c85125b6c4b5c8eb323affcecc9daf2cace2e9a467a83aea7305d5a4"
+      }
+    },
+    "policy": {
+      "url": "https://hub.example.test/policy",
+      "sha256": "9c9294a5d4b5a5fb0f72c1c80083707547f16ddca0a317cde0f96260462a73cd"
+    },
+    "capabilities": [
+      "federated_search"
+    ],
+    "keys": [
+      {
+        "public_key": "z6MkmctAhXPHNfc56jpHFB43oqSFZ7TP6eZuGGwmCBvm3cAY",
+        "status": "current",
+        "valid_from": "2027-03-01T10:00:00Z"
+      },
+      {
+        "public_key": "z6MkupnQt6d7mhasM6tgrXFD1NZRhcbHz1DPERjn46SjcH8E",
+        "status": "retired",
+        "valid_from": "2027-01-10T10:00:00Z",
+        "valid_until": "2027-03-01T10:00:00Z"
+      }
+    ],
+    "created_at": "2027-03-01T10:00:00Z"
+  },
+  "signatures": [
+    {
+      "public_key": "z6MkmctAhXPHNfc56jpHFB43oqSFZ7TP6eZuGGwmCBvm3cAY",
+      "alg": "Ed25519",
+      "signature": "kphBzTveXz9JkUxcZ-xXXuAia2eqgHGT-NqjNDkZg3pWb7IBL2iq06ig-q5xScYaAlQQtyPc63gp5Ynpw9pDBg"
+    },
+    {
+      "public_key": "z6MkupnQt6d7mhasM6tgrXFD1NZRhcbHz1DPERjn46SjcH8E",
+      "alg": "Ed25519",
+      "signature": "kq4Ae4CqHpe3BNpwAejo-kPFzhyrO2dKnNz6QjNCjCDztX2e9y-0mWzNALcZ1SOyLWiXpF1hC7FRHel5YXGCCw"
+    }
+  ]
+}
