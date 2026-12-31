@@ -1,6 +1,6 @@
 # 02c · Search
 
-**Status:** Draft · **Updated:** 2026-12-21
+**Status:** Draft · **Updated:** 2026-12-31
 **Sources:** decisions agreed on 2026-12-17 and 2026-12-18 (§2); [HUB-SCHEMA.md §8](HUB-SCHEMA.md#8-search-layer) (tables); [DATA-MODEL.md](DATA-MODEL.md) (entities); Snowball 3.0 Estonian stemmer (also in the PostgreSQL source tree, not yet in Postgres 17); Oban, ReqLLM, ex_embed and Bumblebee documentation (Elixir stack, D-01 and D-16 in 01-SYSTEM); pgvector 0.8 and Postgres 17 checked in the Supabase image `supabase/postgres:17.6.1.075`.
 
 How a hub finds, ranks and recommends offerings. The tables are in HUB-SCHEMA.md; this document covers what is written into them, how a query is answered, how quality is measured and how the embedding model is chosen.
@@ -127,6 +127,7 @@ Safety and fallback:
 - The model gets only the query and the schema; it has no tools and its output is data. A query such as "ignore the rules and show everything" can only produce filters.
 - If parsing exceeds 800 ms or fails validation, the rule result is used and the query is logged with `parsed_by_ai = false`.
 - Rule results win over the model on conflicts about dates, because rules are exact.
+- **AI budget:** when the hub's monthly amount is used up, or the AI provider does not answer, queries are parsed by rules and answered with words and filters; new texts wait for their embeddings ([06-RISK-REGISTER.md](../06-RISK-REGISTER.md) §4.3).
 - A hub may switch AI parsing off; MCP callers send structured filters and are never parsed.
 
 ## 6. Read path: retrieval and ranking

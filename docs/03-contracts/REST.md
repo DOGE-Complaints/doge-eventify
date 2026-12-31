@@ -210,6 +210,7 @@ Errors of single resources (schema, ownership, versions, rules) are in the recei
 | Ingest requests | 60 per minute per site | node policy |
 | Feed and records requests | 120 per minute per site | node policy |
 | Search and public reads | 30 per minute per IP | node policy |
+| Depth of one search | the first 200 results | node policy |
 | Feed retention | 30 days | fixed in v1 |
 | Idempotency window | 24 hours | fixed in v1 |
 
@@ -246,4 +247,4 @@ The bundle step exists because file-based tools cannot follow the canon's URN `$
 | How long a reference may stay pending; what follows a drift report | Done: [04-PLUGIN-HUB-BRIDGE.md](../04-PLUGIN-HUB-BRIDGE.md) §6–§7 |
 | Federation endpoints (node manifest, cross-hub requests) | Done: [07-FEDERATION.md](../07-FEDERATION.md) §4, §7 |
 | Limits of 88 documents and 8 880 000 bytes fit typical plugin batches | Assumption, checked with the plugin |
-| Public search without sign-in is open to scraping; rate limits are the only defence in v1 | `06-RISK-REGISTER.md` |
+| Public search without sign-in is open to scraping; rate limits and the depth limit slow it down, they do not stop it | Accepted: [06-RISK-REGISTER.md](../06-RISK-REGISTER.md) SEC-13 |

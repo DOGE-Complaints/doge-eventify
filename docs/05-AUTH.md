@@ -1,6 +1,6 @@
 # 05 · Authentication and authorisation
 
-**Status:** Draft · **Updated:** 2026-12-24
+**Status:** Draft · **Updated:** 2026-12-31
 **Sources:** decisions agreed on 2026-12-21 (§2); [01-SYSTEM.md](01-SYSTEM.md) (D-11, D-12, D-17, the DOGE passport flow); [REST.md](03-contracts/REST.md), [MCP.md](03-contracts/MCP.md), [04-PLUGIN-HUB-BRIDGE.md](04-PLUGIN-HUB-BRIDGE.md) (who uses which token); [HUB-SCHEMA.md](02-data-model/HUB-SCHEMA.md) (tables); OpenID Connect CIBA (back-channel confirmation), RFC 9396 (authorization details), RFC 7523 (`private_key_jwt`), WebAuthn Level 3 (passkeys), OpenID Connect Back-Channel Logout.
 
 How people, sites and agents prove who they are to a hub, and what each may do. A person's profile in a hub is bound to their DOGE identity (wallet) and to nothing else: no e-mail, no password, no sign-in through a large platform.
@@ -135,6 +135,15 @@ sequenceDiagram
 
 Automatic writes are not confirmed one by one: a site's key works on its own after the connection was confirmed, and an agent acts within the consent that was confirmed. Revoking either needs no confirmation.
 
+### 7.2 Pilot: signing on the page
+Push to the phone (C-2) does not exist yet. Until it does, the same confirmation runs in the browser:
+
+1. The hub sends the person to its doge-identity with an ordinary authorization request (PKCE, `state`, `prompt=login`, `acr` = wallet) that carries the action in `authorization_details`.
+2. doge-identity makes a one-time text for the wallet: the hub, the action, its details, the time and a nonce. doge-connector shows exactly this text, and the person signs it.
+3. doge-identity checks the signature and returns a signed result with the same `authorization_details`; the hub checks it as above.
+
+The control code is not needed here, because request and signature happen in the same browser and are bound by `state` and PKCE. Everything else stays: the same actions, the same 2 and 10 minutes, the same record. **An important action without a wallet signature does not exist, not even in the pilot.**
+
 ## 8. Tokens of sites and agents
 
 | Check | Rule |
@@ -203,7 +212,7 @@ doge-identity is one codebase that every node runs for itself, as it runs the hu
 | I-2 | A pairwise `sub` per hub (sector identifier = the hub's base URL), derived from the wallet address with a secret of the node; one address, one `sub` |
 | I-3 | `acr` for a wallet signature and `auth_time` in ID tokens |
 | I-4 | Consent for name and profile per hub; the dated portable profile on request |
-| I-5 | **CIBA** in poll mode with `binding_message` (the control code) and `authorization_details`; a signed result; it keeps the text and the wallet signature for 24 months, so that a disputed confirmation can be checked without trusting the node |
+| I-5 | For the pilot: `authorization_details` in the authorization code flow, shown in the text for the wallet (§7.2). For the open launch: **CIBA** in poll mode with `binding_message` (the control code) and `authorization_details`; a signed result; it keeps the text and the wallet signature for 24 months, so that a disputed confirmation can be checked without trusting the node |
 | I-6 | Registration of site clients with a public key by a hub (an API for hubs, authenticated by the hub's own `private_key_jwt`), key rotation and revocation; `private_key_jwt` with one-time `jti` |
 | I-7 | Dynamic client registration for MCP clients; authorization with PKCE and `resource`; a redirect to the hub's consent page and a signed consent result, whose party and scopes go into the agent token |
 | I-8 | Back-channel logout to hubs |
@@ -224,8 +233,8 @@ doge-identity is one codebase that every node runs for itself, as it runs the hu
 
 | Item | Status |
 |---|---|
-| doge-identity implements I-1…I-8 and doge-connector C-2…C-4 | To agree with those teams; until then confirmations cannot run and important actions stay closed |
-| `wax_` has had no independent security review | Pinned and wrapped; reviewed before production (`06-RISK-REGISTER.md`) |
+| doge-identity implements I-1…I-8 and doge-connector C-2…C-4 | To agree with those teams. The pilot needs I-1, I-2, I-3, I-6 and the pilot part of I-5; without them important actions stay closed ([06-RISK-REGISTER.md](06-RISK-REGISTER.md) DEP-01) |
+| `wax_` has had no independent security review | Pinned and wrapped; on in the pilot, reviewed before the open launch ([06-RISK-REGISTER.md](06-RISK-REGISTER.md) SEC-01) |
 | Whether a hub should refuse synced passkeys | Node policy; default: allowed |
 | Supabase Auth exposes its settings to the self-check | Assumption, checked when the hub project starts |
 | Trust between hubs, node manifest, conformance tests | `07-FEDERATION.md` |

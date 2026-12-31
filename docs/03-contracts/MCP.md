@@ -11,7 +11,7 @@ The MCP server of a hub lets AI agents search what the hub shows and, with a tok
 |---|---|
 | Endpoint, transport, tools, their arguments and results, scopes, consent, quotas, safety | Document formats, receipts and error codes: `CANON.md` |
 | How the hub fills the canon envelope for agents | How doge-identity issues tokens and registers clients: `05-AUTH.md` |
-| | Plugin writes: `REST.md`; moderation rules: DATA-MODEL §9; risks: `06-RISK-REGISTER.md` |
+| | Plugin writes: `REST.md`; moderation rules: DATA-MODEL §9; risks: [06-RISK-REGISTER.md](../06-RISK-REGISTER.md) |
 
 ## 2. Decisions
 

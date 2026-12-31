@@ -20,7 +20,7 @@ The 2018 Laravel snapshot in branch `main` is a **reference only**; nothing here
 | 03c | [`03-contracts/MCP.md`](03-contracts/MCP.md) + [`contracts/mcp/v1`](../contracts/mcp/v1) | MCP tools, scopes, moderation, limits | Draft |
 | 04 | [`04-PLUGIN-HUB-BRIDGE.md`](04-PLUGIN-HUB-BRIDGE.md) | every point where plugin and hub can drift apart or be attacked, with the defence | Draft |
 | 05 | [`05-AUTH.md`](05-AUTH.md) | doge-identity as OAuth provider, doge-connector as identity agent, the DOGE passport flow, local users and roles, MCP auth | Draft |
-| 06 | `06-RISK-REGISTER.md` | all `DRIFT-xx` and `SEC-xx` items in one table with status | Planned |
+| 06 | [`06-RISK-REGISTER.md`](06-RISK-REGISTER.md) | risks with likelihood, damage, measure, owner and gate; recovery, AI budget, questions for a lawyer | Draft |
 | 07 | [`07-FEDERATION.md`](07-FEDERATION.md) + [`contracts/federation/v1`](../contracts/federation/v1) | node registry, node manifest (Arweave) and smart contract, trust between hubs, conformance and exclusion | Draft |
 
 **Reading order:** 00 → 01 → 02a → 03a → 04 → 05; the other documents are reference material.
@@ -113,6 +113,6 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 - **Facts and assumptions:** facts carry a source (a decision in this discussion, a file in another repository, an external document). Anything not yet confirmed is marked **Assumption:** and listed in the document's open questions.
 - **Requirements on other systems:** what the hub needs from doge-identity, doge-connector or the plugin is written as a requirement ("the hub requires…"), not as a description of how those systems work today.
 - **Tables of fields:** `| Field | Type | Null | Default | Key / relation | Meaning |`. Legend: **PK** primary key, **FK** foreign key enforced by the database (with ON DELETE), *logical* — relation not enforced by the database.
-- **Risk ids:** `DRIFT-xx` for drift points, `SEC-xx` for vulnerabilities. Numbered once in the document that introduces them and collected in `06-RISK-REGISTER.md`.
+- **Risk ids:** `SEC-xx` security, `DRIFT-xx` drift between plugin and hub, `DEP-xx` dependencies, `FED-xx` federation, `OPS-xx` content and operation, `LAW-xx` law and personal data. Numbered in `06-RISK-REGISTER.md` and never reused. An open vulnerability is never described in this public repository.
 - **Diagrams:** Mermaid in the markdown (GitHub renders it). Every diagram is checked by rendering it with mermaid-cli. Solid line = enforced relation or synchronous call; dotted line = logical relation or asynchronous flow.
 - **Secrets:** no keys, tokens, passwords or real personal data anywhere in the docs; examples use `example.test` domains and obvious placeholders.
