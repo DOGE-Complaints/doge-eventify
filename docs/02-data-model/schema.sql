@@ -245,8 +245,8 @@ create table party.provider_statement (
 );
 create unique index provider_statement_active_uq on party.provider_statement (party_id) where revoked_at is null;
 
--- DOGEstonia confirmations of important actions (05-AUTH.md §7): a control code in the hub, the same code and
--- the action in doge-connector, a wallet signature; doge-identity returns a signed result (CIBA).
+-- DOGEstonia confirmations of important actions (05-AUTH.md §7): the person signs the
+-- action with the wallet in doge-connector; doge-identity returns a signed result.
 create table party.confirmation (
   id              uuid primary key,
   user_id         uuid not null references party.local_user (id) on delete cascade,
@@ -256,8 +256,8 @@ create table party.confirmation (
                                                   'role_grant', 'passkey_add', 'account_delete')),
   party_id        uuid references party.party (id) on delete set null,
   details         jsonb not null default '{}' check (jsonb_typeof(details) = 'object'),
-  control_code    text not null check (control_code ~ '^[0-9]{4}$'),
-  auth_req_id     text unique,                   -- CIBA request id at doge-identity
+  control_code    text check (control_code ~ '^[0-9]{4}$'),   -- only when a QR code was scanned
+  request_id      text unique,                   -- authorization request at doge-identity
   state           text not null default 'pending' check (state in ('pending', 'confirmed', 'rejected', 'expired')),
   result_jwt_sha256 text check (result_jwt_sha256 ~ '^[0-9a-f]{64}$'),
   created_at      timestamptz not null default now(),

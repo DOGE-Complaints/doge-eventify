@@ -56,7 +56,7 @@ Solid line = a call or data flow; dotted line = a link or a read of data owned e
 | **eventify-me 2.0** (plugin) | Provider's catalogue and booking on the provider's WordPress site. Generates instances from availability windows and slot types. Pushes changes to every connected hub. | the provider's plugin offerings, instances, slot types, bookings, client contact data, capacity | the provider (plugin developed in its own project) |
 | **doge-eventify hub** | Aggregates offerings of many providers, search and showcase, links to provider sites. Takes offerings from plugins, agents and its own web form. Never takes bookings. | offerings created in the hub (`source = hub`) and through MCP (`source = mcp`); local users and their roles; the search index | a hub operator (DOGEstonia runs the first one) |
 | **doge-identity** | Identification inside one node. OAuth provider: sign-in for hubs and for booking on provider sites, tokens for agents, site keys for plugins, verification status. Platform side of the wallet challenge. Reads the portable profile and hands it to the hub. | the node's accounts, verification, token and key issuance and revocation | the hub operator, one per node |
-| **doge-connector** | The passport level of the federation: proves control of a wallet by signing a challenge of a node's doge-identity (MetaMask, MyDoge via DogeOS); anyone can check the signature. | nothing persistent (signing only) | DOGEstonia |
+| **doge-connector** | The passport level of the federation: proves control of a wallet by signing a challenge of a node's doge-identity (MyDoge through the DogeOS SDK, MetaMask as a second way); anyone can check the signature. | nothing persistent (signing only) | DOGEstonia |
 | **Portable profile** | Reputation metrics and a taxonomy of interests and skills that travel with the person. Smart contract on DOGE OS, JSON on Arweave. Its data model, collection and reading are a separate process. | the profile itself | DOGEstonia (separate process) |
 
 ### 3.1 Inside the hub
@@ -192,8 +192,8 @@ Stated here as requirements; details are in AUTH and BRIDGE.
 
 | System | The hub requires |
 |---|---|
-| doge-identity | OAuth / OIDC provider with discovery and asymmetric signing keys (JWKS), so hubs and Supabase can validate its tokens; the platform side of the wallet challenge for doge-connector; issue and revoke site keys and agent tokens; return identity, verification status and the portable profile to a hub; back-channel confirmations of important actions (CIBA) and back-channel logout. Full list: [05-AUTH.md](05-AUTH.md) §12. |
-| doge-connector | Sign a doge-identity challenge for sign-in to a hub and for onboarding on provider sites (doge-identity listed in its platform catalog); push confirmations of important actions with a control code, like Smart-ID ([05-AUTH.md](05-AUTH.md) §7). |
+| doge-identity | OAuth / OIDC provider with discovery and asymmetric signing keys (JWKS), so hubs and Supabase can validate its tokens; the platform side of the wallet challenge for doge-connector; issue and revoke site keys and agent tokens; return identity, verification status and the portable profile to a hub; confirmations of important actions with a signed result, and back-channel logout. Full list: [05-AUTH.md](05-AUTH.md) §12. |
+| doge-connector | Sign a doge-identity challenge for sign-in to a hub and for onboarding on provider sites (doge-identity listed in its platform catalog); signing of important actions inside MyDoge, from a computer through a QR code with a control code, like Smart-ID ([05-AUTH.md](05-AUTH.md) §7). |
 | eventify-me 2.0 | Follow the canon; push changes and availability summaries; run reconciliation; keep one site key per hub; never send client data. |
 | Portable profile process | A readable profile (reputation, taxonomy) for a DOGE identity, with a version or date. |
 

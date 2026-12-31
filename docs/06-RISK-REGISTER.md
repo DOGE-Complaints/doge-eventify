@@ -19,7 +19,7 @@ What can go wrong with a hub, how bad it would be, what is done about it, and wh
 | K-03 | A risk with **high damage is accepted only by an explicit decision of the product owner**, with its date (§6). |
 | K-04 | Owners are roles, not names. |
 | K-05 | **Passkeys are on in the pilot.** Before the open launch an independent party reviews the hub's sign-in code and its use of `wax_`. |
-| K-06 | **Pilot confirmations are signed on the doge-connector page**, without a push to the phone. No important action skips the wallet signature, not even in the pilot (05-AUTH.md §7.2). |
+| K-06 | **Important actions are signed in doge-connector**, inside MyDoge or, from a computer, after scanning a QR code. No important action skips the wallet signature, not even in the pilot (05-AUTH.md §7). |
 | K-07 | Scraping of public search is limited and watched, not prevented: the data is public. |
 | K-08 | Every hub has a **monthly AI budget**. Without AI, search works with words and filters. **AI never publishes a doubtful case**: it waits for a person. |
 | K-09 | **At most 24 hours of data lost, back within 8 hours**: a daily copy outside Supabase and a trial restore every quarter. |
@@ -41,7 +41,7 @@ L = likelihood, D = damage.
 | SEC-01 | A mistake in passkey sign-in lets a stranger in; `wax_` has had no independent security review | low | high | version pinned, wrapped in the hub's own module; important actions still need the wallet; independent review (K-05) | hub developer | launch | open |
 | SEC-02 | Registration opens without the passport through a wrong Supabase setting | medium | high | sign-up closed; self-check at start and every hour; outside tests T-1 and T-2 (05-AUTH.md §11, 07-FEDERATION.md §6.2) | hub developer | pilot | designed |
 | SEC-03 | A stolen session acts for a person | medium | high | encrypted `HttpOnly` cookie, revocable sessions, wallet confirmation of important actions (05-AUTH.md §6, §7) | hub developer | pilot | designed |
-| SEC-04 | A person is tricked into confirming somebody else's action | medium | high | the signed text names the hub, the action and its details; with push also a control code (05-AUTH.md §7) | hub developer, doge-connector | pilot | designed |
+| SEC-04 | A person is tricked into signing somebody else's request, for example through a copied QR code | medium | high | the signed text names the hub, the action and its details; control code; one-time request of 2 minutes; the result goes only to the browser that started it; what remains is attention (05-AUTH.md §7) | hub developer, doge-identity, doge-connector | pilot | designed |
 | SEC-05 | The database is read past the application | low | high | row level security on every table without policies, no rights for `anon` and `authenticated`, no key in the browser | hub developer | pilot | designed |
 | SEC-06 | Server secrets leak: service key, database password, node key, AI keys | medium | high | only in the host's secret store; secret scan before each commit; rotation procedure tried once before the pilot | hub operator | pilot | open |
 | SEC-07 | A plugin key is stolen from a provider's site and writes false offerings | medium | medium | key pair, 15-minute tokens for one hub, rotation, revocation at once (04-PLUGIN-HUB-BRIDGE.md §4) | plugin | pilot | designed |
@@ -53,6 +53,7 @@ L = likelihood, D = damage.
 | SEC-13 | Mass copying of public search | high | low | 30 requests per minute per IP, limited depth of results, alert on spikes (K-07) | hub operator | watch | accepted |
 | SEC-14 | Flooding makes the hub slow or unavailable | medium | medium | rate limits and quotas (REST.md §12, MCP.md §7), protection in front of the host | hub operator | launch | open |
 | SEC-15 | A harmful change arrives in a library or in the build | low | high | locked versions, automated vulnerability check, reproducible build, signed list of releases (07-FEDERATION.md §6.1) | hub developer | launch | designed |
+| SEC-16 | Someone takes over the e-mail or social account behind a person's Social Wallet and with it the DOGE identity | medium | high | two-factor protection asked for at registration (05-AUTH.md §7.2); a person can report it and the hub closes sessions, site keys and agents | hub developer, product owner | pilot | open |
 
 ### 3.2 Drift between plugin and hub
 
@@ -67,13 +68,14 @@ L = likelihood, D = damage.
 
 | Id | Risk | L | D | Measure | Owner | Gate | Status |
 |---|---|---|---|---|---|---|---|
-| DEP-01 | doge-identity does not yet provide what the hub needs: OpenID Connect, wallet sign-in, keys of sites, confirmations | high | high | requirements I-1…I-8 (05-AUTH.md §12); the pilot starts when the part listed in §4 works | doge-identity | pilot | open |
-| DEP-02 | doge-connector has no push confirmations | high | medium | the pilot signs on its page (K-06); push before the open launch | doge-connector | launch | designed |
+| DEP-01 | doge-identity does not yet provide what the hub needs: OpenID Connect, wallet sign-in, keys of sites, confirmations | high | high | requirements I-1…I-9 (05-AUTH.md §12); the pilot starts when the part listed in §4 works | doge-identity | pilot | open |
+| DEP-02 | Signing inside MyDoge is not built yet: SDK, listing of the page, iPhone and Android | high | high | REQ-05 of doge-connector; direct contact with the MyDoge team; until then the flow is tested with MetaMask on a computer | doge-connector | pilot | open |
 | DEP-03 | doge-connector lists its platforms by hand and so decides who may run a hub | high | medium | hubs taken from the registry (05-AUTH.md C-4); by hand only for the pilot | doge-connector | launch | open |
 | DEP-04 | Anubis MCP is young: missing features, breaking changes | medium | medium | version pinned, own wrapper; REST does not depend on it | hub developer | pilot | designed |
 | DEP-05 | The AI provider fails, changes a model or raises prices | high | medium | adapters; budget and fallback (K-08, SEARCH.md §5) | hub operator | pilot | designed |
 | DEP-06 | Supabase or the application host is down | medium | medium | recovery outside Supabase within 8 hours (K-09); providers' sites keep taking bookings | hub operator | pilot | designed |
 | DEP-07 | DogeOS or Arweave cannot be reached, or the network changes before its mainnet | medium | medium | one hub works without them; statuses kept 24 hours, then only federated search stops (07-FEDERATION.md §5.4) | hub operator | launch | designed |
+| DEP-08 | MyDoge changes its rules, delists doge-connector or stops | low | high | a second way with MetaMask; MyDoge offers a recovery phrase for both wallets, so the address can be taken to another wallet: to be tested | product owner, doge-connector | launch | open |
 
 ### 3.4 Federation
 
@@ -96,7 +98,7 @@ L = likelihood, D = damage.
 | OPS-04 | Data is lost by a mistake or a failure | low | high | daily encrypted copy outside Supabase, quarterly trial restore (K-09, §4.2) | hub operator | pilot | designed |
 | OPS-05 | A restore brings back people who deleted their account | medium | medium | the list of deletions is kept apart from the copies and applied again after every restore (§4.2) | hub developer | pilot | designed |
 | OPS-06 | Nobody notices a failure | medium | medium | outside check of `/meta`, alerts for queue length, failed jobs, drift, budget and self-check | hub operator | pilot | open |
-| OPS-07 | A person loses the wallet and with it the account | medium | high | clear words at registration: keep a backup of the wallet; a provider's organisation has at least two members where possible | product owner | watch | accepted |
+| OPS-07 | A person loses the wallet and with it the account | medium | high | clear words at registration: set up recovery in MyDoge (05-AUTH.md §7.2); a provider's organisation has at least two members where possible | product owner | watch | accepted |
 | OPS-08 | A found vulnerability has nowhere to be reported in private | medium | medium | private list and a reporting address, `SECURITY.md` in this repository | product owner | pilot | open |
 | OPS-09 | The knowledge of the system sits with one person | high | medium | documents in this repository; installation tried by a second person | product owner | launch | open |
 
@@ -110,6 +112,7 @@ L = likelihood, D = damage.
 | LAW-04 | Duties of a public platform are missed: notices, complaints, who is behind an offering | medium | medium | reports, reasons and appeals exist; question 4 | product owner | launch | open |
 | LAW-05 | Data goes to AI providers outside the EU | high | medium | personal data masked, privacy notice names the provider, an open model is possible (SEARCH.md §11); question 5 | hub operator | launch | designed |
 | LAW-06 | The Tallinn demo shows entries of providers who did not ask for it | medium | medium | facts, a short own summary and a link; removal on request; question 6, answered **before the demo** (SEARCH.md §10) | product owner | pilot | open |
+| LAW-07 | A hub operator collects e-mail, phone or eID data without need or protection | medium | medium | off by default, stays in doge-identity of the node, operator answers for it (05-AUTH.md §7.3); question 7 | hub operator | launch | designed |
 
 ## 4. What the gates need
 
@@ -117,11 +120,11 @@ L = likelihood, D = damage.
 
 | Gate | Risks |
 |---|---|
-| **pilot** | SEC-02, SEC-03, SEC-04, SEC-05, SEC-06, SEC-07, SEC-08, SEC-09, SEC-10, SEC-11, SEC-12, DRIFT-01, DRIFT-02, DRIFT-03, DEP-01, DEP-04, DEP-05, DEP-06, OPS-01, OPS-02, OPS-03, OPS-04, OPS-05, OPS-06, OPS-08, LAW-06 |
-| **launch** | SEC-01, SEC-14, SEC-15, DRIFT-04, DEP-02, DEP-03, DEP-07, FED-03, FED-04, FED-05, FED-06, OPS-09, LAW-01, LAW-02, LAW-03, LAW-04, LAW-05 |
+| **pilot** | SEC-02, SEC-03, SEC-04, SEC-05, SEC-06, SEC-07, SEC-08, SEC-09, SEC-10, SEC-11, SEC-12, SEC-16, DRIFT-01, DRIFT-02, DRIFT-03, DEP-01, DEP-02, DEP-04, DEP-05, DEP-06, OPS-01, OPS-02, OPS-03, OPS-04, OPS-05, OPS-06, OPS-08, LAW-06 |
+| **launch** | SEC-01, SEC-14, SEC-15, DRIFT-04, DEP-03, DEP-07, DEP-08, FED-03, FED-04, FED-05, FED-06, OPS-09, LAW-01, LAW-02, LAW-03, LAW-04, LAW-05, LAW-07 |
 | **watch** | SEC-13, FED-01, FED-02, OPS-07 |
 
-**The pilot** is one hub, with invited providers, outside the federation. From doge-identity it needs I-1, I-2, I-3, I-6 and the pilot form of confirmations (05-AUTH.md §7.2); agents (I-7) and logout (I-8) may follow later, and until then agents only read.
+**The pilot** is one hub, with invited providers, outside the federation. From doge-identity it needs I-1, I-2, I-3, I-5 and I-6 (05-AUTH.md §12); agents (I-7) and logout (I-8) may follow later, and until then agents only read.
 
 ### 4.2 Copies and recovery
 - **Every day** an Oban job starts a copy of the database and of stored media, encrypted, to storage of another company than the database host. The schemas `search` and `oban` are left out: search is rebuilt.
@@ -143,6 +146,7 @@ These are questions, not legal conclusions.
 4. Which duties of an online platform apply to a hub that shows offerings but takes no bookings or payments?
 5. What is needed to send texts and search queries to AI providers outside the EU?
 6. May the demo collect and show facts from public websites of providers, and in what form?
+7. When a hub operator switches on checks of e-mail, phone or eID: what must they do, and does DOGEstonia share the responsibility for the software? Is a wallet address or a `sub` personal data when the e-mail is only with MyDoge?
 
 ## 6. Accepted risks
 
@@ -159,7 +163,7 @@ These are questions, not legal conclusions.
 - Moving a risk to a later gate, or accepting it, is a decision with a date in §6.
 
 ## 8. Changes to other documents
-- **05-AUTH.md:** §7.2, the pilot form of confirmations.
+- **05-AUTH.md:** §7, confirmations from a computer and inside MyDoge.
 - **SEARCH.md:** the monthly AI budget and what happens without AI.
 - **REST.md:** one search goes at most 200 results deep.
 - **00-INDEX.md:** the groups `DEP`, `FED`, `OPS` and `LAW` next to `DRIFT` and `SEC`.

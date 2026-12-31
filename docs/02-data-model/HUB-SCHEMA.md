@@ -452,8 +452,8 @@ Indexes: `agent_client_party_idx` — `btree (party_id)`
 | `action` | text |  |  | `action in ('publish', 'site_connect', 'site_address', 'site_key_rotate', 'agent_consent', 'agent_publish', 'party_owner', 'party_delete', 'role_grant', 'passkey_add', 'account_delete')` |
 | `party_id` | uuid | yes |  | FK → `party.party.id` (set null) |
 | `details` | jsonb |  | `'{}'::jsonb` | `jsonb_typeof(details) = 'object'` |
-| `control_code` | text |  |  | `control_code ~ '^[0-9]{4}$'` |
-| `auth_req_id` | text | yes |  | unique |
+| `control_code` | text | yes |  | `control_code ~ '^[0-9]{4}$'` |
+| `request_id` | text | yes |  | unique |
 | `state` | text |  | `'pending'::text` | `state in ('pending', 'confirmed', 'rejected', 'expired')` |
 | `result_jwt_sha256` | text | yes |  | `result_jwt_sha256 ~ '^[0-9a-f]{64}$'` |
 | `created_at` | timestamptz |  | `now()` |  |
@@ -463,7 +463,7 @@ Indexes: `agent_client_party_idx` — `btree (party_id)`
 
 Rules: `(state in ('confirmed', 'rejected')) = (decided_at IS NOT NULL)`; `(state = 'confirmed') = (valid_until IS NOT NULL)`
 
-Indexes: `confirmation_auth_req_id_key` unique — `btree (auth_req_id)`; `confirmation_user_idx` — `btree (user_id, created_at)`
+Indexes: `confirmation_request_id_key` unique — `btree (request_id)`; `confirmation_user_idx` — `btree (user_id, created_at)`
 
 #### `party.host`
 

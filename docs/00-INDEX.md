@@ -100,6 +100,7 @@ Each term means exactly this in every document. Identifiers in `code` are the na
 | **DOGE passport flow** | Bringing an existing DOGE identity into a new web2 place: sign with the same wallet, receive the portable profile, get a local user and roles. |
 | **Portable profile** | The person's accumulated profile that travels between places: reputation metrics and a taxonomy of interests and skills. Stored via a smart contract on DOGE OS with JSON on Arweave; described here only as an input. |
 | **Profile snapshot** | The copy of portable-profile data the hub keeps, with its source and date. |
+| **MyDoge** | The main wallet app of the DOGE passport, run by its own company. doge-connector runs inside it and signs through the DogeOS SDK. It has two wallets with different addresses, Social and Classic. |
 | **Local user** | The hub's own user record, created from a DOGE identity and linked to it by the identity subject (`sub`). |
 | **Role** | What a local user may do in the hub: `anonymous` (not signed in), `participant`, `provider`, `moderator`, `admin`. A user can hold several roles (a provider is also a participant). Assigned by the hub. |
 | **Site key** | A credential issued by doge-identity to one provider site for one hub, so the plugin can push to that hub. A site has one key per hub. |
